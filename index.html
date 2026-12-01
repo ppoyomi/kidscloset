@@ -264,7 +264,7 @@
           <div id="filter-pills-season" class="flex items-center gap-1"></div>
         </div>
 
-        <!-- 종류 칩 필터 (9종: 상의/하의/아우터/원피스/실내복/신발/모자/양말/악세서리) -->
+        <!-- 종류 칩 필터 (11종: 상의/하의/아우터/원피스/셋업/유니폼/실내복/신발/모자/양말/악세서리) -->
         <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           <span class="text-[11px] font-bold text-muted shrink-0 w-9">종류</span>
           <div id="filter-pills-category" class="flex items-center gap-1"></div>
@@ -778,7 +778,7 @@
     }
 
     const SEASONS = ['봄·가을', '여름', '겨울'];
-    const CATEGORIES = ['상의', '하의', '아우터', '원피스', '실내복', '신발', '모자', '양말', '악세서리'];
+    const CATEGORIES = ['상의', '하의', '아우터', '원피스', '셋업', '유니폼', '실내복', '신발', '모자', '양말', '악세서리'];
     const SIZES = ['85', '90', '100', '110', '120', '130', '140', '150', '160', 'XS', 'S', 'M', 'L', 'XL'];
     const STATUSES = ['현재 입는 옷', '내년용(큼)', '물려줄옷', '당근예정', '버릴것'];
 
@@ -978,6 +978,21 @@
               <path d="M28 16L18 26L24 33L29 29L20 63H60L51 29L56 33L62 26L52 16C49 20 45 22 40 22C35 22 31 20 28 16Z" fill="${fill}" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round"/>
               <line x1="27" y1="36" x2="53" y2="36" stroke="${stroke}" stroke-width="1.7"/>
             </svg>`;
+        case '셋업':
+          return `
+            <svg viewBox="0 0 80 80" class="${sizeClass}" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M26 14L12 24L18 33L25 28V42H55V28L62 33L68 24L54 14L40 20L26 14Z" fill="${fill}" stroke="${stroke}" stroke-width="2.1" stroke-linejoin="round"/>
+              <line x1="40" y1="20" x2="40" y2="42" stroke="${stroke}" stroke-width="1.6"/>
+              <path d="M26 46H54L57 67H44L40 54L36 67H23L26 46Z" fill="${fill}" stroke="${stroke}" stroke-width="2.1" stroke-linejoin="round"/>
+            </svg>`;
+        case '유니폼':
+          return `
+            <svg viewBox="0 0 80 80" class="${sizeClass}" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M25 18L10 29L18 40L25 35V64H55V35L62 40L70 29L55 18L46 24H34L25 18Z" fill="${fill}" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round"/>
+              <path d="M31 19L40 26L49 19" stroke="${stroke}" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M36 37H44V49H36V37Z" fill="#FFFFFF" stroke="${stroke}" stroke-width="1.7" stroke-linejoin="round"/>
+              <line x1="25" y1="57" x2="55" y2="57" stroke="#FFFFFF" stroke-width="2.2"/>
+            </svg>`;
         case '실내복':
           return `
             <svg viewBox="0 0 80 80" class="${sizeClass}" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1023,7 +1038,7 @@
     }
 
     // =========================================================================
-    // 4. 초기 샘플 데이터 (9종 카테고리 & 5개 보관위치 & 물려줄옷 포함)
+    // 4. 초기 샘플 데이터 (11종 카테고리 & 5개 보관위치 & 물려줄옷 포함)
     // =========================================================================
     const INITIAL_ITEMS = [
       {
@@ -1166,6 +1181,34 @@
         memo: '보풀 거의 없음, 아윤이 내년 겨울용으로 물려주기 딱 좋음',
         wearCount: 8,
       },
+      {
+        id: 'yuan-11',
+        childId: 'yuan',
+        name: '유치원 원복 상하 셋업',
+        season: '봄·가을',
+        category: '셋업',
+        size: '110',
+        status: '현재 입는 옷',
+        location: '유안이옷장',
+        color: '#94B3A0',
+        image: null,
+        memo: '행사일 및 견학 날 착용하는 상하의 세트',
+        wearCount: 4,
+      },
+      {
+        id: 'yuan-12',
+        childId: 'yuan',
+        name: '유소년 축구교실 레드 유니폼',
+        season: '여름',
+        category: '유니폼',
+        size: '110',
+        status: '현재 입는 옷',
+        location: '유안이옷장',
+        color: '#E88B84',
+        image: null,
+        memo: '토요일 축구 수업 전용 기능성 반팔 유니폼',
+        wearCount: 6,
+      },
 
       {
         id: 'ayun-1',
@@ -1278,6 +1321,20 @@
         image: null,
         memo: '부드러운 밴드라 아기 이마에 자국 안 남음',
         wearCount: 4,
+      },
+      {
+        id: 'ayun-9',
+        childId: 'ayun',
+        name: '오트밀 맨투맨 & 조거팬츠 셋업',
+        season: '봄·가을',
+        category: '셋업',
+        size: '90',
+        status: '현재 입는 옷',
+        location: '아윤이옷장',
+        color: '#E6DCCB',
+        image: null,
+        memo: '등원룩으로 위아래 한 번에 입히기 편한 트레이닝 셋업',
+        wearCount: 5,
       },
     ];
 
@@ -1483,7 +1540,7 @@
         }">${s}</button>`;
       }).join('');
 
-      // 종류 칩 (9종 개별 분리)
+      // 종류 칩 (11종 개별 분리)
       document.getElementById('filter-pills-category').innerHTML = ['전체', ...CATEGORIES].map(c => {
         const active = state.filters.category === c;
         return `<button type="button" onclick="updateFilter('category', '${c}')" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${
