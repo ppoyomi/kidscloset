@@ -1,9 +1,18 @@
 <!DOCTYPE html>
+<!--
+  ==============================================================================
+  유안·아윤 옷장 | OOTD (Kids Closet & OOTD Web App)
+  Copyright (c) 2026 @ppoyomi_. All rights reserved.
+  본 소스코드 및 UI 디자인의 무단 복제, 수정, 재배포, 상업적 이용을 금합니다.
+  ==============================================================================
+-->
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>유안·아윤 옷장 &amp; 착장기록</title>
+  <meta name="author" content="@ppoyomi_" />
+  <meta name="copyright" content="Copyright (c) 2026 @ppoyomi_. All rights reserved." />
+  <title>유안·아윤  옷장 | OOTD</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Lucide Icons -->
@@ -65,6 +74,12 @@
       color: #4A3A3E;
       font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
       -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    input, textarea, select {
+      -webkit-user-select: text;
+      user-select: text;
     }
     .child-name-horizontal {
       writing-mode: horizontal-tb !important;
@@ -101,90 +116,57 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex justify-center antialiased selection:bg-sage-100">
+<body oncontextmenu="return false" class="min-h-screen flex justify-center antialiased selection:bg-sage-100">
 
   <!-- 숨겨진 프로필 사진 & 백업 파일 복원 인풋 -->
-  <input type="file" id="profile-upload-yuan" accept="image/*" onchange="handleProfilePhotoChange('yuan', event)" class="hidden" />
-  <input type="file" id="profile-upload-ayun" accept="image/*" onchange="handleProfilePhotoChange('ayun', event)" class="hidden" />
+  <input type="file" id="child-avatar-upload-input" accept="image/*" onchange="handleChildAvatarUpload(event)" class="hidden" />
   <input type="file" id="backup-import-input" accept=".json,application/json" onchange="handleImportBackup(event)" class="hidden" />
 
   <!-- 모바일 퍼스트 중앙 컨테이너 -->
   <div id="app" class="w-full max-w-[480px] bg-cream min-h-screen relative flex flex-col shadow-frame border-x border-sand pb-28">
 
     <!-- =================================================================== -->
-    <!-- 1. 상단 스티키 헤더: 타이틀 + 유안 / 아윤 전환기 + 요약 -->
+    <!-- 1. 상단 스티키 헤더: 유동 타이틀 + 전체설정 + 옷 등록 + 전환기 + 요약 -->
     <!-- =================================================================== -->
     <header class="sticky top-0 z-30 bg-cream/95 backdrop-blur-md border-b border-sand">
-      <div class="px-4 pt-3.5 pb-2 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2 min-w-0">
-          <div id="header-brand-icon" class="w-8 h-8 rounded-xl bg-sage-50 border border-sand flex items-center justify-center shrink-0 shadow-2xs"></div>
-          <div class="min-w-0">
-            <h1 class="text-[15px] font-bold tracking-tight text-charcoal leading-tight truncate">유안·아윤 옷장 &amp; 착장기록</h1>
-            <p class="text-[11px] text-muted truncate">대용량 저장소 · 수백 벌 의류 &amp; 착장 관리</p>
-          </div>
+      <div class="px-4 pt-3.5 pb-2.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0 flex-1">
+          <div id="header-brand-icon" class="w-9 h-9 rounded-xl bg-sage-50 border border-sand flex items-center justify-center shrink-0 shadow-2xs"></div>
+          <h1 id="header-main-title" class="text-[15px] font-bold tracking-tight text-charcoal leading-tight truncate whitespace-pre">유안·아윤  옷장 | OOTD</h1>
         </div>
 
-        <button
-          type="button"
-          onclick="openItemModal()"
-          class="shrink-0 inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-sage-500 hover:bg-sage-600 text-white text-xs font-bold shadow-2xs transition active:scale-95 whitespace-nowrap"
-        >
-          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-          <span>옷 등록</span>
-        </button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onclick="openSettingsModal('children')"
+            title="전체설정 (아이·보관위치·사이즈·종류·상태)"
+            class="w-8 h-8 rounded-xl bg-white hover:bg-sage-50 border border-sand text-muted hover:text-charcoal flex items-center justify-center shadow-2xs transition active:scale-95"
+          >
+            <i data-lucide="settings" class="w-4 h-4"></i>
+          </button>
+
+          <button
+            type="button"
+            onclick="openItemModal()"
+            class="shrink-0 inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-sage-500 hover:bg-sage-600 text-white text-xs font-bold shadow-2xs transition active:scale-95 whitespace-nowrap"
+          >
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span>옷 등록</span>
+          </button>
+        </div>
       </div>
 
-      <!-- 유안 / 아윤 세그먼트 프로필 전환 버튼 -->
+      <!-- 동적 아이 프로필 전환 버튼 -->
       <div class="px-4 pb-2.5">
-        <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-[#FAF2F3] border border-sand">
-          <button
-            type="button"
-            id="switch-btn-yuan"
-            onclick="switchChild('yuan')"
-            class="flex items-center justify-between gap-1.5 p-2 rounded-xl transition-all text-left min-w-0"
-          >
-            <div class="flex items-center gap-2 min-w-0">
-              <div id="switch-avatar-yuan" class="w-11 h-11 rounded-full overflow-hidden shrink-0 shadow-2xs bg-white border border-prince-200/80"></div>
-              <div class="min-w-0">
-                <div class="flex items-center gap-1 flex-nowrap">
-                  <span class="child-name-horizontal text-sm font-bold text-charcoal">유안</span>
-                  <span id="switch-age-yuan" class="text-[11px] font-medium text-muted whitespace-nowrap">(5세)</span>
-                </div>
-                <p class="text-[10px] text-muted whitespace-nowrap">주력 110~120</p>
-              </div>
-            </div>
-            <span id="switch-badge-yuan" class="text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 whitespace-nowrap">0벌</span>
-          </button>
-
-          <button
-            type="button"
-            id="switch-btn-ayun"
-            onclick="switchChild('ayun')"
-            class="flex items-center justify-between gap-1.5 p-2 rounded-xl transition-all text-left min-w-0"
-          >
-            <div class="flex items-center gap-2 min-w-0">
-              <div id="switch-avatar-ayun" class="w-11 h-11 rounded-full overflow-hidden shrink-0 shadow-2xs bg-white border border-princess-200/80"></div>
-              <div class="min-w-0">
-                <div class="flex items-center gap-1 flex-nowrap">
-                  <span class="child-name-horizontal text-sm font-bold text-charcoal">아윤</span>
-                  <span id="switch-age-ayun" class="text-[11px] font-medium text-muted whitespace-nowrap">(2세)</span>
-                </div>
-                <p class="text-[10px] text-muted whitespace-nowrap">주력 85~90</p>
-              </div>
-            </div>
-            <span id="switch-badge-ayun" class="text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 whitespace-nowrap">0벌</span>
-          </button>
-        </div>
+        <div id="children-switch-container" class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-[#FAF2F3] border border-sand"></div>
       </div>
 
-      <!-- 선택된 아이 프로필 요약 배너 -->
+      <!-- 선택된 아이 프로필 요약 배너 (메인 화면 프로필 사진 잠금) -->
       <div class="px-4 pb-2.5">
         <div class="bg-white rounded-2xl border border-sand p-2.5 flex items-center gap-3 shadow-card">
           <div
             id="summary-card-avatar"
-            onclick="triggerActiveProfileUpload()"
-            title="프로필 사진 변경하려면 클릭"
-            class="w-12 h-12 rounded-full overflow-hidden shrink-0 bg-white border border-sand cursor-pointer"
+            class="w-12 h-12 rounded-full overflow-hidden shrink-0 bg-white border border-sand"
           ></div>
           <div class="flex-1 grid grid-cols-3 divide-x divide-sand text-center">
             <div class="px-1">
@@ -203,26 +185,26 @@
         </div>
       </div>
 
-      <!-- 메인 내비게이션 탭: 옷장 / 착장기록 -->
+      <!-- 메인 내비게이션 탭: 옷장 / OOTD (동일한 위치·간격, 옷장 아이콘 크기 확대) -->
       <nav class="px-4 grid grid-cols-2 border-t border-sand/90 bg-white">
         <button
           type="button"
           id="main-tab-wardrobe"
           onclick="switchMainTab('wardrobe')"
-          class="py-2.5 text-xs font-bold border-b-2 flex items-center justify-center gap-1.5 transition"
+          class="h-11 text-xs font-bold border-b-2 flex items-center justify-center gap-1.5 transition"
         >
-          <span id="tab-icon-wardrobe" class="inline-flex items-center justify-center shrink-0"></span>
-          <span>옷장</span>
+          <span id="tab-icon-wardrobe" class="w-5 h-5 inline-flex items-center justify-center shrink-0 overflow-visible"></span>
+          <span class="leading-none">옷장</span>
         </button>
         <button
           type="button"
           id="main-tab-outfitlog"
           onclick="switchMainTab('outfitlog')"
-          class="py-2.5 text-xs font-bold border-b-2 flex items-center justify-center gap-1.5 transition"
+          class="h-11 text-xs font-bold border-b-2 flex items-center justify-center gap-1.5 transition"
         >
-          <span id="tab-icon-outfitlog" class="inline-flex items-center justify-center shrink-0"></span>
-          <span>착장기록</span>
-          <span id="main-log-badge" class="text-[10px] px-1.5 py-0.2 rounded-full bg-sage-50 text-charcoal font-bold border border-sand">0</span>
+          <span id="tab-icon-outfitlog" class="w-5 h-5 inline-flex items-center justify-center shrink-0"></span>
+          <span class="leading-none">OOTD</span>
+          <span id="main-log-badge" class="text-[10px] px-1.5 py-0.5 leading-none rounded-full bg-sage-50 text-charcoal font-bold border border-sand">0</span>
         </button>
       </nav>
     </header>
@@ -306,7 +288,7 @@
       <div class="flex items-center justify-between px-0.5 text-[11px] text-muted">
         <span class="inline-flex items-center gap-1">
           <span id="hint-heart-icon" class="inline-flex items-center shrink-0"></span>
-          <span>카드 좌측 상단 체크박스를 눌러 오늘의 착장기록을 조합해 보세요</span>
+          <span>카드 좌측 상단 체크박스를 눌러 오늘의 OOTD를 조합해 보세요</span>
         </span>
       </div>
 
@@ -329,14 +311,14 @@
     </main>
 
     <!-- =================================================================== -->
-    <!-- 3. 뷰 2: 착장기록 타임라인 아카이브 -->
+    <!-- 3. 뷰 2: OOTD 타임라인 아카이브 -->
     <!-- =================================================================== -->
     <main id="view-outfitlog" class="hidden flex-1 px-4 pt-3.5 space-y-3">
       <div class="bg-white rounded-2xl border border-sand p-3.5 shadow-card flex items-center justify-between gap-2">
         <div>
           <h2 class="text-sm font-bold text-charcoal flex items-center gap-1.5">
             <span id="logview-heart-icon" class="inline-flex items-center shrink-0"></span>
-            <span id="outfitlog-title">유안의 착장기록</span>
+            <span id="outfitlog-title">유안 OOTD</span>
           </h2>
           <p class="text-[11px] text-muted mt-0.5">날짜와 상황별로 코디 조합과 착샷을 기록합니다</p>
         </div>
@@ -354,25 +336,25 @@
 
       <div id="outfitlog-empty" class="hidden bg-white rounded-2xl border border-sand p-10 text-center space-y-2.5 shadow-card">
         <div id="empty-heart-icon" class="w-11 h-11 rounded-2xl bg-cream border border-sand flex items-center justify-center mx-auto"></div>
-        <p class="text-sm font-bold text-charcoal">아직 등록된 착장기록이 없습니다</p>
+        <p class="text-sm font-bold text-charcoal">아직 등록된 OOTD 기록이 없습니다</p>
         <p class="text-xs text-muted leading-relaxed">
-          옷장 탭에서 오늘 입힌 옷들을 체크한 뒤<br/>하단 바에서 <strong>[착장기록 남기기]</strong>를 눌러보세요.
+          옷장 탭에서 오늘 입힌 옷들을 체크한 뒤<br/>하단 바에서 <strong>[OOTD에 남기기]</strong>를 눌러보세요.
         </p>
         <button
           type="button"
           onclick="switchMainTab('wardrobe')"
           class="mt-1 inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-sage-500 text-white text-xs font-bold hover:bg-sage-600 transition"
         >
-          옷장에서 코디 조합하기
+          옷장에서 OOTD 조합하기
         </button>
       </div>
     </main>
 
     <!-- =================================================================== -->
-    <!-- 4. 하단 푸터: 대용량 저장 현황 + 백업 내보내기/불러오기 + 샘플 복원 -->
+    <!-- 4. 하단 푸터: 대용량 저장 현황 + 백업 내보내기/불러오기 + 저작권 서명 -->
     <!-- =================================================================== -->
-    <footer class="mt-8 px-4 pt-4 pb-8 border-t border-sand/80 text-center space-y-3">
-      <div class="bg-white rounded-2xl border border-sand p-3 shadow-card space-y-2.5">
+    <footer class="mt-8 px-4 pt-4 pb-8 border-t border-sand/80 space-y-3">
+      <div class="bg-white rounded-2xl border border-sand p-3 shadow-card space-y-2.5 text-center">
         <div class="flex items-center justify-between text-[11px]">
           <span class="font-bold text-charcoal flex items-center gap-1">
             <i data-lucide="hard-drive" class="w-3.5 h-3.5 text-sage-600"></i>
@@ -405,18 +387,35 @@
         </p>
       </div>
 
-      <button
-        type="button"
-        onclick="openResetModal()"
-        class="inline-flex items-center gap-1 text-[11px] font-semibold text-muted hover:text-charcoal underline underline-offset-4 py-1"
-      >
-        <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
-        <span>초기 샘플 복원</span>
-      </button>
+      <div class="space-y-1.5 pt-1">
+        <div class="flex items-center justify-between text-[11px] text-muted px-0.5">
+          <button
+            type="button"
+            onclick="openResetModal()"
+            class="inline-flex items-center gap-1 font-semibold hover:text-charcoal underline underline-offset-4 py-1"
+          >
+            <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
+            <span>초기 샘플 복원</span>
+          </button>
+
+          <a
+            href="https://instagram.com/ppoyomi_"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="font-medium tracking-tight text-muted hover:text-sage-600 transition"
+          >
+            Designed &amp; Made by @ppoyomi_
+          </a>
+        </div>
+
+        <p class="text-center text-[10px] text-muted/80 tracking-tight">
+          © 2026 @ppoyomi_. All rights reserved. 무단 복제 및 배포 금지
+        </p>
+      </div>
     </footer>
 
     <!-- =================================================================== -->
-    <!-- 5. 하단 스티키 착장기록 조합 액션 바 -->
+    <!-- 5. 하단 스티키 OOTD 조합 액션 바 -->
     <!-- =================================================================== -->
     <div id="outfit-action-dock" class="hidden fixed bottom-0 left-0 right-0 z-30 flex justify-center pointer-events-none">
       <div class="w-full max-w-[480px] bg-white border-t border-sand shadow-dock px-4 py-3 pointer-events-auto animate-slide-up">
@@ -444,7 +443,7 @@
             class="shrink-0 px-3.5 py-2.5 rounded-xl bg-sage-500 hover:bg-sage-600 text-white text-xs font-bold shadow-xs flex items-center gap-1.5 transition active:scale-95"
           >
             <span id="dock-btn-heart-icon" class="inline-flex items-center shrink-0"></span>
-            <span>착장기록 남기기</span>
+            <span>OOTD에 남기기</span>
           </button>
         </div>
       </div>
@@ -484,20 +483,7 @@
 
           <div>
             <label class="block text-xs font-bold text-muted mb-1.5">소유자</label>
-            <div class="grid grid-cols-2 gap-2">
-              <label class="cursor-pointer">
-                <input type="radio" name="formChildId" value="yuan" class="peer sr-only" checked />
-                <div id="modal-radio-label-yuan" class="py-2.5 px-3 rounded-xl bg-white border border-sand text-xs font-bold text-muted text-center peer-checked:border-prince-500 peer-checked:bg-prince-50 peer-checked:text-prince-600 transition">
-                  유안 (5세)
-                </div>
-              </label>
-              <label class="cursor-pointer">
-                <input type="radio" name="formChildId" value="ayun" class="peer sr-only" />
-                <div id="modal-radio-label-ayun" class="py-2.5 px-3 rounded-xl bg-white border border-sand text-xs font-bold text-muted text-center peer-checked:border-princess-500 peer-checked:bg-princess-50 peer-checked:text-princess-600 transition">
-                  아윤 (2세)
-                </div>
-              </label>
-            </div>
+            <div id="modal-child-radios" class="grid grid-cols-2 gap-2"></div>
           </div>
 
           <div class="bg-white p-3.5 rounded-2xl border border-sand space-y-2.5">
@@ -572,7 +558,10 @@
           </div>
 
           <div>
-            <label for="form-location" class="block text-xs font-bold text-muted mb-1">보관위치</label>
+            <div class="flex items-center justify-between mb-1">
+              <label for="form-location" class="block text-xs font-bold text-muted">보관위치</label>
+              <button type="button" onclick="openSettingsModal('locations')" class="text-[11px] font-bold text-sage-600 hover:underline">+ 위치 관리</button>
+            </div>
             <select
               id="form-location"
               class="w-full bg-white border border-sand rounded-xl px-3 py-2.5 text-xs font-semibold text-charcoal focus:outline-none focus:border-sage-500"
@@ -589,15 +578,9 @@
             />
           </div>
 
-          <div id="modal-handdown-wrap" class="hidden pt-1">
-            <button
-              type="button"
-              onclick="handDownFromModal()"
-              class="w-full py-2.5 px-3 rounded-xl bg-princess-500 hover:bg-princess-600 text-white text-xs font-bold shadow-2xs flex items-center justify-center gap-1.5 transition active:scale-[0.99]"
-            >
-              <i data-lucide="gift" class="w-4 h-4"></i>
-              <span>아윤이에게 물려주기</span>
-            </button>
+          <div id="modal-handdown-wrap" class="hidden space-y-1.5 pt-1">
+            <span class="block text-[11px] font-bold text-muted">다른 아이에게 물려주기</span>
+            <div id="modal-handdown-targets" class="flex items-center gap-1.5 flex-wrap"></div>
           </div>
 
           <div id="modal-delete-wrap" class="hidden pt-1">
@@ -629,7 +612,7 @@
     </div>
 
     <!-- =================================================================== -->
-    <!-- 8. 모달 2: 착장기록 남기기 모달 -->
+    <!-- 8. 모달 2: OOTD 남기기 모달 -->
     <!-- =================================================================== -->
     <div id="outfitlog-modal" class="hidden fixed inset-0 z-40 flex items-end sm:items-center justify-center">
       <div onclick="closeOutfitLogModal()" class="fixed inset-0 bg-charcoal/40 backdrop-blur-[2px]"></div>
@@ -637,7 +620,7 @@
         <div class="px-5 py-3.5 bg-white border-b border-sand flex items-center justify-between">
           <h2 class="text-base font-bold text-charcoal flex items-center gap-1.5">
             <span id="logmodal-heart-icon" class="inline-flex items-center shrink-0"></span>
-            <span id="outfitlog-modal-title">착장기록 남기기</span>
+            <span id="outfitlog-modal-title">OOTD에 남기기</span>
           </h2>
           <button type="button" onclick="closeOutfitLogModal()" class="p-1.5 rounded-xl text-muted hover:text-charcoal hover:bg-sage-50">
             <i data-lucide="x" class="w-5 h-5"></i>
@@ -703,14 +686,131 @@
           </div>
 
           <button type="submit" class="w-full py-3.5 rounded-2xl bg-sage-500 hover:bg-sage-600 text-white text-sm font-bold shadow-sm transition active:scale-[0.99]">
-            착장기록 저장하기
+            OOTD 저장하기
           </button>
         </form>
       </div>
     </div>
 
     <!-- =================================================================== -->
-    <!-- 9. 모달 3: 초기 샘플 복원 확인 모달 -->
+    <!-- 9. 모달 3: 전체설정 통합 관리 모달 (아이·보관위치·사이즈·종류·상태) -->
+    <!-- =================================================================== -->
+    <div id="settings-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center">
+      <div onclick="closeSettingsModal()" class="fixed inset-0 bg-charcoal/45 backdrop-blur-[2px]"></div>
+      <div class="relative w-full max-w-[480px] bg-cream rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden z-10 border border-sand">
+        <div class="px-5 py-3.5 bg-white border-b border-sand flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <i data-lucide="settings" class="w-4 h-4 text-sage-600"></i>
+            <h2 class="text-base font-bold text-charcoal">전체설정</h2>
+          </div>
+          <button type="button" onclick="closeSettingsModal()" class="p-1.5 rounded-xl text-muted hover:text-charcoal hover:bg-sage-50">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <div class="bg-white border-b border-sand px-3 py-2 flex items-center gap-1 overflow-x-auto no-scrollbar shrink-0">
+          <button type="button" onclick="switchSettingsTab('children')" id="stab-children" class="settings-tab shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition">아이 관리</button>
+          <button type="button" onclick="switchSettingsTab('locations')" id="stab-locations" class="settings-tab shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition">보관위치</button>
+          <button type="button" onclick="switchSettingsTab('sizes')" id="stab-sizes" class="settings-tab shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition">사이즈</button>
+          <button type="button" onclick="switchSettingsTab('categories')" id="stab-categories" class="settings-tab shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition">종류</button>
+          <button type="button" onclick="switchSettingsTab('statuses')" id="stab-statuses" class="settings-tab shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition">상태</button>
+        </div>
+
+        <div class="p-4 overflow-y-auto space-y-4">
+          <!-- [탭 1] 아이 관리 -->
+          <div id="spanel-children" class="space-y-3.5">
+            <p class="text-xs text-muted leading-relaxed">
+              외동(1명)부터 둘째·셋째 다둥이까지 자유롭게 추가·수정·삭제하고 <strong>프로필 사진</strong>도 변경할 수 있습니다.
+            </p>
+
+            <div id="children-manage-list" class="space-y-2.5"></div>
+
+            <!-- 새 아이 추가 폼 (성별: 남자 -> 하늘 / 여자 -> 핑크 자동 적용) -->
+            <form onsubmit="handleAddChild(event)" class="bg-white rounded-2xl border border-sand p-3.5 space-y-3 shadow-card">
+              <h3 class="text-xs font-bold text-charcoal flex items-center gap-1.5">
+                <i data-lucide="user-plus" class="w-3.5 h-3.5 text-sage-600"></i>
+                <span>새 아이 추가하기</span>
+              </h3>
+
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[11px] font-bold text-muted mb-1">아이 이름 *</label>
+                  <input
+                    type="text"
+                    id="new-child-name"
+                    required
+                    placeholder="예: 서아"
+                    class="w-full bg-cream border border-sand rounded-xl px-3 py-2 text-xs font-semibold text-charcoal focus:outline-none focus:border-sage-500"
+                  />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-muted mb-1">출생연도 *</label>
+                  <input
+                    type="number"
+                    id="new-child-birthyear"
+                    required
+                    min="2010"
+                    max="2035"
+                    value="2024"
+                    class="w-full bg-cream border border-sand rounded-xl px-3 py-2 text-xs font-semibold text-charcoal focus:outline-none focus:border-sage-500"
+                  />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[11px] font-bold text-muted mb-1">주력 사이즈 안내</label>
+                  <input
+                    type="text"
+                    id="new-child-size"
+                    placeholder="예: 90~100"
+                    value="90~100"
+                    class="w-full bg-cream border border-sand rounded-xl px-3 py-2 text-xs font-semibold text-charcoal focus:outline-none focus:border-sage-500"
+                  />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-muted mb-1">성별</label>
+                  <select
+                    id="new-child-theme"
+                    class="w-full bg-cream border border-sand rounded-xl px-3 py-2 text-xs font-semibold text-charcoal focus:outline-none focus:border-sage-500"
+                  >
+                    <option value="prince">남자</option>
+                    <option value="princess">여자</option>
+                  </select>
+                </div>
+              </div>
+
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-sage-500 hover:bg-sage-600 text-white text-xs font-bold transition active:scale-95">
+                + 아이 프로필 추가
+              </button>
+            </form>
+          </div>
+
+          <!-- [탭 2~5] 보관위치 / 사이즈 / 종류 / 상태 관리 -->
+          <div id="spanel-options" class="hidden space-y-3.5">
+            <p id="soption-desc" class="text-xs text-muted leading-relaxed"></p>
+
+            <form onsubmit="handleAddOptionItem(event)" class="bg-white rounded-2xl border border-sand p-3 shadow-card flex gap-2">
+              <input
+                type="text"
+                id="new-option-input"
+                required
+                placeholder="새 항목 입력"
+                class="flex-1 bg-cream border border-sand rounded-xl px-3 py-2 text-xs font-semibold text-charcoal focus:outline-none focus:border-sage-500"
+              />
+              <button type="submit" class="shrink-0 px-3.5 py-2 rounded-xl bg-sage-500 hover:bg-sage-600 text-white text-xs font-bold transition active:scale-95">
+                + 추가
+              </button>
+            </form>
+
+            <div id="options-manage-list" class="space-y-2"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- 10. 모달 4: 초기 샘플 복원 확인 모달 -->
     <!-- =================================================================== -->
     <div id="reset-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
       <div onclick="closeResetModal()" class="fixed inset-0 bg-charcoal/40 backdrop-blur-[2px]"></div>
@@ -720,7 +820,7 @@
         </div>
         <h3 class="text-base font-bold text-charcoal">초기 샘플로 복원할까요?</h3>
         <p class="text-xs text-muted leading-relaxed">
-          현재 수정된 옷장과 착장기록이 초기화되고<br/>유안·아윤이의 기본 샘플 데이터로 복원됩니다.
+          현재 수정된 아이 프로필·전체설정·옷장·OOTD 기록이 초기화되고<br/>유안·아윤이의 기본 샘플 데이터로 복원됩니다.
         </p>
         <div class="grid grid-cols-2 gap-2 pt-1">
           <button type="button" onclick="closeResetModal()" class="py-2.5 rounded-xl bg-sage-50 hover:bg-sage-100 text-charcoal text-xs font-bold">취소</button>
@@ -730,7 +830,7 @@
     </div>
 
     <!-- =================================================================== -->
-    <!-- 10. 상단 토스트 알림 -->
+    <!-- 11. 상단 토스트 알림 -->
     <!-- =================================================================== -->
     <div id="toast" class="pointer-events-none fixed top-4 left-1/2 -translate-x-1/2 z-50 opacity-0 -translate-y-3 transition-all duration-300 w-[92%] max-w-[430px]">
       <div class="bg-charcoal/95 backdrop-blur-md text-white px-4 py-3 rounded-2xl shadow-lg flex items-center justify-between gap-2 text-xs font-semibold">
@@ -752,7 +852,38 @@
 
   <script>
     // =========================================================================
-    // 1. 대용량 브라우저 저장소 (IndexedDB) + 기존 localStorage 자동 마이그레이션
+    // 0. 저작권 보호 및 우클릭 · 소스보기 · 개발자 도구 단축키 기본 차단
+    //    Copyright (c) 2026 @ppoyomi_. All rights reserved.
+    // =========================================================================
+    (function initContentProtection() {
+      document.addEventListener('contextmenu', function (e) {
+        if (!['INPUT', 'TEXTAREA'].includes(e.target.tagName)) {
+          e.preventDefault();
+        }
+      });
+
+      document.addEventListener('keydown', function (e) {
+        const key = (e.key || '').toUpperCase();
+        // F12 차단
+        if (e.keyCode === 123 || key === 'F12') {
+          e.preventDefault();
+          return false;
+        }
+        // Ctrl/Cmd + Shift + I / J / C (개발자 도구) 차단
+        if ((e.ctrlKey || e.metaKey) && e.shiftKey && ['I', 'J', 'C'].includes(key)) {
+          e.preventDefault();
+          return false;
+        }
+        // Ctrl/Cmd + U (소스 보기) 또는 Ctrl/Cmd + S (페이지 저장) 차단
+        if ((e.ctrlKey || e.metaKey) && ['U', 'S'].includes(key)) {
+          e.preventDefault();
+          return false;
+        }
+      });
+    })();
+
+    // =========================================================================
+    // 1. 대용량 브라우저 저장소 (IndexedDB) + 기존 데이터 100% 보존
     // =========================================================================
     const IDB_NAME = 'YuanAyunWardrobeDB_v1';
     const IDB_VERSION = 1;
@@ -810,33 +941,68 @@
     }
 
     // =========================================================================
-    // 2. 상수 및 분류 체계 정의 + 한국 표준시(KST) 기준 자동 나이 계산
+    // 2. 아이 프로필 · 커스텀 옵션 · 한국 표준시(KST) 기준 나이 & 유동 타이틀
     // =========================================================================
-    const CHILD_BIRTH_YEARS = {
-      yuan: 2022,
-      ayun: 2025,
+    const DEFAULT_CHILDREN = [
+      { id: 'yuan', name: '유안', birthYear: 2022, sizeRange: '110~120', theme: 'prince' },
+      { id: 'ayun', name: '아윤', birthYear: 2025, sizeRange: '85~90', theme: 'princess' },
+    ];
+
+    const DEFAULT_OPTIONS = {
+      locations: ['유안이옷장', '아윤이옷장', '안방옷장', '옷보관상자', '아윤이침대밑서랍'],
+      sizes: ['85', '90', '100', '110', '120', '130', '140', '150', '160', 'XS', 'S', 'M', 'L', 'XL'],
+      categories: ['상의', '하의', '아우터', '원피스', '셋업', '유니폼', '실내복', '신발', '모자', '양말', '악세서리'],
+      statuses: ['현재 입는 옷', '내년용(큼)', '물려줄옷', '당근예정', '버릴것'],
     };
 
-    function getChildKoreanAge(childId) {
+    const CHILD_THEMES = {
+      prince: {
+        label: '남자',
+        ring: 'ring-prince-500',
+        badge: 'bg-prince-500 text-white',
+        border: 'border-prince-200/80',
+        radio: 'peer-checked:border-prince-500 peer-checked:bg-prince-50 peer-checked:text-prince-600',
+      },
+      princess: {
+        label: '여자',
+        ring: 'ring-princess-500',
+        badge: 'bg-princess-500 text-white',
+        border: 'border-princess-200/80',
+        radio: 'peer-checked:border-princess-500 peer-checked:bg-princess-50 peer-checked:text-princess-600',
+      },
+    };
+
+    function getChildTheme(themeKey) {
+      return CHILD_THEMES[themeKey] || CHILD_THEMES.prince;
+    }
+
+    function getChildById(childId) {
+      return state.children.find(c => c.id === childId) || state.children[0] || null;
+    }
+
+    function getChildKoreanAge(childOrId) {
+      const child = typeof childOrId === 'object' ? childOrId : getChildById(childOrId);
       const kstNow = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Seoul' }));
       const currentKoreanYear = kstNow.getFullYear();
-      const birthYear = CHILD_BIRTH_YEARS[childId] || 2022;
+      const birthYear = child && child.birthYear ? parseInt(child.birthYear, 10) : 2022;
       return Math.max(1, currentKoreanYear - birthYear + 1);
     }
 
+    function getResolvedAppTitle() {
+      const list = Array.isArray(state.children) && state.children.length > 0 ? state.children : DEFAULT_CHILDREN;
+      if (list.length === 1) {
+        const name = (list[0].name || '우리 아이').trim();
+        return `${name}  옷장 | OOTD`;
+      }
+      if (list.length === 2) {
+        const names = list.map(c => (c.name || '').trim()).filter(Boolean).join('·');
+        return `${names}  옷장 | OOTD`;
+      }
+      const firstTwo = list.slice(0, 2).map(c => (c.name || '').trim()).filter(Boolean).join('·');
+      return `${firstTwo} 외 ${list.length - 2}명  옷장 | OOTD`;
+    }
+
     const SEASONS = ['봄·가을', '여름', '겨울'];
-    const CATEGORIES = ['상의', '하의', '아우터', '원피스', '셋업', '유니폼', '실내복', '신발', '모자', '양말', '악세서리'];
-    const SIZES = ['85', '90', '100', '110', '120', '130', '140', '150', '160', 'XS', 'S', 'M', 'L', 'XL'];
-    const STATUSES = ['현재 입는 옷', '내년용(큼)', '물려줄옷', '당근예정', '버릴것'];
-
-    const STORAGE_LOCATIONS = [
-      '유안이옷장',
-      '아윤이옷장',
-      '안방옷장',
-      '옷보관상자',
-      '아윤이침대밑서랍',
-    ];
-
     const OCCASION_TAGS = ['등원룩', '주말나들이', '문센/학원', '집콕/실내복', '특별한날'];
 
     const COLOR_SWATCHES = [
@@ -863,14 +1029,16 @@
     };
 
     // =========================================================================
-    // 3. 프로필 사진 & 일러스트 아이콘
+    // 3. 초기 캐릭터 아바타
     // =========================================================================
     const CHILD_AVATAR_SOURCES = {
       yuan: [
+        'IMG_5524.png',
         'GEM_PHOTO_08B72DF1-2F91-4458-A35D-076848867367_L0_001_recent_photo_CC98723E-DA09-4784-B686-C854768620EC.jpg',
         'GEM_PHOTO_08B72DF1-2F91-4458-A35D-076848867367_L0_001_recent_photo_17A0591D-FA98-44D3-972C-8B458B62F520.jpg',
       ],
       ayun: [
+        'IMG_5522.png',
         'GEM_PHOTO_A7D5305E-E83E-44F1-BD8B-ADC13ACFC127_L0_001_recent_photo_4579024A-8930-4D3D-A09F-2C0A438C30DA.jpg',
         'GEM_PHOTO_A7D5305E-E83E-44F1-BD8B-ADC13ACFC127_L0_001_recent_photo_CD234819-7829-4C66-8DD5-BE2C63817625.jpg',
       ],
@@ -881,7 +1049,7 @@
     async function loadCustomAvatars() {
       try {
         const savedIDB = await idbGet('avatars');
-        if (savedIDB) {
+        if (savedIDB && typeof savedIDB === 'object') {
           customAvatars = savedIDB;
           return;
         }
@@ -903,72 +1071,145 @@
       }
     }
 
-    function handleAvatarImgError(imgEl, childId) {
+    function getDefaultCharacterSVG(themeKey) {
+      if (themeKey === 'princess') {
+        return `
+          <svg viewBox="0 0 100 100" class="w-full h-full bg-white" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="100" height="100" fill="#FFFFFF"/>
+            <path d="M77 18C77 15.8 79 14.5 81 16.2C83 14.5 85 15.8 85 18C85 21 81 24 81 24C81 24 77 21 77 18Z" stroke="#F49CB2" stroke-width="2" stroke-linejoin="round"/>
+            <line x1="87" y1="27" x2="91" y2="25" stroke="#F6B2C3" stroke-width="2" stroke-linecap="round"/>
+            <line x1="88" y1="31" x2="92" y2="31" stroke="#F6B2C3" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="86" cy="79" r="2.2" fill="#F9C6D3"/>
+            <circle cx="83" cy="82" r="2.2" fill="#F9C6D3"/>
+            <circle cx="89" cy="82" r="2.2" fill="#F9C6D3"/>
+            <circle cx="84.5" cy="85.5" r="2.2" fill="#F9C6D3"/>
+            <circle cx="87.5" cy="85.5" r="2.2" fill="#F9C6D3"/>
+            <path d="M21 55C19 36 32 21 50 21C68 21 81 36 79 55C81 61 77 69 70 70L30 70C23 69 19 61 21 55Z" fill="#7D584B" stroke="#5A3D33" stroke-width="2.2"/>
+            <circle cx="26" cy="57" r="5" fill="#FFE7DC" stroke="#5A3D33" stroke-width="2"/>
+            <circle cx="74" cy="57" r="5" fill="#FFE7DC" stroke="#5A3D33" stroke-width="2"/>
+            <path d="M27 52C27 38 37 29 50 29C63 29 73 38 73 52C73 66 63 75 50 75C37 75 27 66 27 52Z" fill="#FFEDE4" stroke="#5A3D33" stroke-width="2.2"/>
+            <path d="M26 51C27 34 38 24 50 24C62 24 73 34 74 51C69 44 64 41 59 46C55 41 47 41 43 46C38 41 32 43 26 51Z" fill="#7D584B" stroke="#5A3D33" stroke-width="2" stroke-linejoin="round"/>
+            <g transform="translate(69 32) rotate(24)">
+              <path d="M-9 -5C-12 -6 -13 6 -9 5L0 1L0 -1L-9 -5Z" fill="#FFFDF8" stroke="#7A5A4E" stroke-width="1.8"/>
+              <path d="M9 -5C12 -6 13 6 9 5L0 1L0 -1L9 -5Z" fill="#FFFDF8" stroke="#7A5A4E" stroke-width="1.8"/>
+              <rect x="-2.2" y="-2.5" width="4.4" height="5" rx="2" fill="#FFFDF8" stroke="#7A5A4E" stroke-width="1.6"/>
+            </g>
+            <circle cx="39" cy="56" r="4.4" fill="#463029"/>
+            <circle cx="61" cy="56" r="4.4" fill="#463029"/>
+            <circle cx="37.4" cy="54.3" r="1.5" fill="#FFFFFF"/>
+            <circle cx="59.4" cy="54.3" r="1.5" fill="#FFFFFF"/>
+            <ellipse cx="33" cy="63" rx="4.5" ry="2.6" fill="#F8A8B8" opacity="0.65"/>
+            <ellipse cx="67" cy="63" rx="4.5" ry="2.6" fill="#F8A8B8" opacity="0.65"/>
+            <path d="M45 63.5C45 68.5 55 68.5 55 63.5Z" fill="#E67A88" stroke="#5A3D33" stroke-width="1.8" stroke-linejoin="round"/>
+          </svg>
+        `;
+      }
+      return `
+        <svg viewBox="0 0 100 100" class="w-full h-full bg-white" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="100" height="100" fill="#FFFFFF"/>
+          <line x1="15" y1="30" x2="21" y2="35" stroke="#8EC5F0" stroke-width="3" stroke-linecap="round"/>
+          <line x1="21" y1="23" x2="25" y2="29" stroke="#8EC5F0" stroke-width="3" stroke-linecap="round"/>
+          <path d="M18 70L19.6 73.2L23.2 73.7L20.6 76.2L21.2 79.8L18 78.1L14.8 79.8L15.4 76.2L12.8 73.7L16.4 73.2L18 70Z" fill="#A6D4F7"/>
+          <circle cx="25" cy="57" r="5.5" fill="#FFE7DC" stroke="#5A3D33" stroke-width="2.1"/>
+          <circle cx="75" cy="57" r="5.5" fill="#FFE7DC" stroke="#5A3D33" stroke-width="2.1"/>
+          <path d="M26 52C26 37 37 28 50 28C63 28 74 37 74 52C74 67 63 76 50 76C37 76 26 67 26 52Z" fill="#FFEDE4" stroke="#5A3D33" stroke-width="2.2"/>
+          <path d="M23 51C22 33 34 21 48 20C46 17 53 16 57 21C69 22 79 34 77 51C73 43 68 41 64 46C60 40 54 40 50 45C46 40 39 40 35 46C31 41 27 44 23 51Z" fill="#735043" stroke="#5A3D33" stroke-width="2.2" stroke-linejoin="round"/>
+          <circle cx="38.5" cy="56" r="4.6" fill="#463029"/>
+          <circle cx="61.5" cy="56" r="4.6" fill="#463029"/>
+          <circle cx="36.8" cy="54.2" r="1.6" fill="#FFFFFF"/>
+          <circle cx="59.8" cy="54.2" r="1.6" fill="#FFFFFF"/>
+          <ellipse cx="32.5" cy="63.5" rx="4.6" ry="2.7" fill="#F8A8B8" opacity="0.65"/>
+          <ellipse cx="67.5" cy="63.5" rx="4.6" ry="2.7" fill="#F8A8B8" opacity="0.65"/>
+          <path d="M44.5 63.5C44.5 69.5 55.5 69.5 55.5 63.5Z" fill="#E67A88" stroke="#5A3D33" stroke-width="1.8" stroke-linejoin="round"/>
+        </svg>
+      `;
+    }
+
+    function handleAvatarImgError(imgEl, childId, themeKey) {
       const idx = Number(imgEl.dataset.idx || '0');
       const candidates = CHILD_AVATAR_SOURCES[childId] || [];
       if (idx + 1 < candidates.length) {
         imgEl.dataset.idx = String(idx + 1);
         imgEl.src = candidates[idx + 1];
       } else if (imgEl.parentElement) {
-        imgEl.parentElement.innerHTML = `
-          <button
-            type="button"
-            onclick="event.stopPropagation(); document.getElementById('profile-upload-${childId}').click()"
-            class="w-full h-full flex flex-col items-center justify-center bg-cream text-muted hover:text-charcoal text-[9px] font-bold leading-tight"
-          >
-            <i data-lucide="camera" class="w-3.5 h-3.5 mb-0.5"></i>
-            <span>사진</span>
-          </button>
-        `;
-        if (window.lucide) lucide.createIcons();
+        imgEl.parentElement.innerHTML = getDefaultCharacterSVG(themeKey);
       }
     }
 
-    function getChildAvatarHTML(childId) {
-      const label = childId === 'yuan' ? '유안 프로필 사진' : '아윤 프로필 사진';
-      const src = customAvatars[childId] || CHILD_AVATAR_SOURCES[childId][0];
-      return `<img src="${src}" data-idx="0" alt="${label}" class="child-photo-img" onerror="handleAvatarImgError(this, '${childId}')" />`;
+    function getChildAvatarHTML(childOrId) {
+      const child = typeof childOrId === 'object' ? childOrId : getChildById(childOrId);
+      const childId = child ? child.id : 'yuan';
+      const themeKey = child ? child.theme : 'prince';
+      const label = child ? `${child.name} 프로필 사진` : '아이 프로필 사진';
+
+      const customSrc = customAvatars[childId];
+      if (customSrc) {
+        return `<img src="${customSrc}" alt="${label}" class="child-photo-img" />`;
+      }
+
+      const candidates = CHILD_AVATAR_SOURCES[childId];
+      if (candidates && candidates.length > 0) {
+        return `<img src="${candidates[0]}" data-idx="0" alt="${label}" class="child-photo-img" onerror="handleAvatarImgError(this, '${childId}', '${themeKey}')" />`;
+      }
+
+      return getDefaultCharacterSVG(themeKey);
     }
 
-    function triggerActiveProfileUpload() {
-      const input = document.getElementById(`profile-upload-${state.activeChild}`);
-      if (input) input.click();
+    function triggerChildAvatarUpload(childId) {
+      state.avatarUploadTargetChildId = childId;
+      const input = document.getElementById('child-avatar-upload-input');
+      if (input) {
+        input.value = '';
+        input.click();
+      }
     }
 
-    function handleProfilePhotoChange(childId, event) {
+    function handleChildAvatarUpload(event) {
       const file = event.target.files && event.target.files[0];
-      if (!file) return;
+      const childId = state.avatarUploadTargetChildId;
+      if (!file || !childId) return;
+
       compressImageToDataURL(file, async (dataUrl) => {
         customAvatars[childId] = dataUrl;
         await persistCustomAvatars();
-        initStaticAvatars();
-        renderHeaderAndSummary();
-        showToast(`${childId === 'yuan' ? '유안' : '아윤'} 프로필 사진이 적용되었습니다.`);
+        renderAll();
+        if (!document.getElementById('settings-modal').classList.contains('hidden')) {
+          renderChildrenManageList();
+          lucide.createIcons();
+        }
+        const child = getChildById(childId);
+        showToast(`${child ? child.name : '아이'} 프로필 사진이 적용되었습니다.`);
       });
     }
 
-    function getBearWardrobeIconSVG(sizeClass = 'w-[18px] h-[18px]') {
+    function getTitleWardrobeIconSVG(sizeClass = 'w-[29px] h-[28px]') {
       return `
-        <svg viewBox="0 0 32 28" class="${sizeClass}" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M2.5 7.5C2.5 5.8 3.8 4.5 5.5 4.5H9C10.2 3 12.8 3 14 4.5H17.5C19.2 4.5 20.5 5.8 20.5 7.5V24H2.5V7.5Z" fill="#F8E2CE" stroke="#9B7760" stroke-width="1.6" stroke-linejoin="round" />
-          <circle cx="11.5" cy="5.2" r="1" fill="#F094A8" />
-          <line x1="11.5" y1="7.2" x2="11.5" y2="24" stroke="#9B7760" stroke-width="1.3" />
-          <line x1="9.3" y1="13.5" x2="9.3" y2="16.5" stroke="#9B7760" stroke-width="1.5" stroke-linecap="round" />
-          <line x1="13.7" y1="13.5" x2="13.7" y2="16.5" stroke="#9B7760" stroke-width="1.5" stroke-linecap="round" />
-          <line x1="4.5" y1="24" x2="4.5" y2="26" stroke="#9B7760" stroke-width="1.6" stroke-linecap="round" />
-          <line x1="18.5" y1="24" x2="18.5" y2="26" stroke="#9B7760" stroke-width="1.6" stroke-linecap="round" />
-          <circle cx="22.3" cy="11.5" r="2" fill="#E6C1A0" stroke="#755540" stroke-width="1.4" />
-          <circle cx="28.7" cy="11.5" r="2" fill="#E6C1A0" stroke="#755540" stroke-width="1.4" />
-          <circle cx="25.5" cy="14.3" r="4" fill="#ECC9A8" stroke="#755540" stroke-width="1.4" />
-          <ellipse cx="25.5" cy="15.3" rx="1.6" ry="1.2" fill="#FFF8F0" />
-          <circle cx="24.1" cy="13.8" r="0.7" fill="#3E2A1E" />
-          <circle cx="26.9" cy="13.8" r="0.7" fill="#3E2A1E" />
-          <circle cx="25.5" cy="14.9" r="0.7" fill="#3E2A1E" />
-          <rect x="22.3" y="18.1" width="6.4" height="6" rx="3" fill="#C9B9AA" stroke="#755540" stroke-width="1.4" />
-          <circle cx="21.8" cy="20" r="1.3" fill="#ECC9A8" stroke="#755540" stroke-width="1.2" />
-          <circle cx="29.2" cy="20" r="1.3" fill="#ECC9A8" stroke="#755540" stroke-width="1.2" />
-          <circle cx="23.3" cy="24.6" r="1.5" fill="#ECC9A8" stroke="#755540" stroke-width="1.3" />
-          <circle cx="27.7" cy="24.6" r="1.5" fill="#ECC9A8" stroke="#755540" stroke-width="1.3" />
+        <svg viewBox="0 0 42 40" class="${sizeClass}" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6.5" y="31.5" width="3.8" height="3.2" rx="1.5" fill="#DDA984" stroke="#7A5342" stroke-width="1.9"/>
+          <rect x="20.7" y="31.5" width="3.8" height="3.2" rx="1.5" fill="#DDA984" stroke="#7A5342" stroke-width="1.9"/>
+          <rect x="4" y="8.5" width="23" height="23.3" rx="4.2" fill="#FFFDF9" stroke="#7A5342" stroke-width="2.2"/>
+          <line x1="15.5" y1="8.8" x2="15.5" y2="31.5" stroke="#7A5342" stroke-width="1.9"/>
+          <circle cx="12.5" cy="20.2" r="1.5" fill="#E8B894" stroke="#7A5342" stroke-width="1.4"/>
+          <circle cx="18.5" cy="20.2" r="1.5" fill="#E8B894" stroke="#7A5342" stroke-width="1.4"/>
+          <path d="M30.5 6.8C30.5 4.8 32.5 3.8 34.2 5.2C35.9 3.8 37.9 4.8 37.9 6.8C37.9 9.4 34.2 11.7 34.2 11.7C34.2 11.7 30.5 9.4 30.5 6.8Z" fill="#FF9EB3" stroke="#7A5342" stroke-width="1.45" stroke-linejoin="round"/>
+        </svg>
+      `;
+    }
+
+    function getWardrobeTabIconSVG(sizeClass = 'w-6 h-6 shrink-0') {
+      return `
+        <svg viewBox="0 0 36 36" class="${sizeClass}" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M16 6.6C16 4.9 17.4 3.8 19 4C20.4 4.2 21.3 5.4 21 6.8C20.8 7.9 19.4 8.5 18.3 9.2V10.8" stroke="#7A5342" stroke-width="2.3" stroke-linecap="round"/>
+          <g transform="rotate(7 18.3 10.5)">
+            <path d="M11.5 13L18.3 10.1L25.1 13" stroke="#DDA984" stroke-width="2.3" stroke-linecap="round"/>
+            <path d="M12.6 11.6L4.6 16.5L7.6 22L10.6 20.1V29.4C10.6 30.4 11.4 31.1 12.4 31.1H24.2C25.2 31.1 26 30.4 26 29.4V20.1L29 22L32 16.5L24 11.6C22 13.4 14.6 13.4 12.6 11.6Z" fill="#FFFDF9" stroke="#7A5342" stroke-width="2.3" stroke-linejoin="round"/>
+            <circle cx="15.8" cy="19.5" r="1.4" fill="#D5A37E"/>
+            <circle cx="20.8" cy="19.5" r="1.4" fill="#D5A37E"/>
+            <ellipse cx="18.3" cy="21.8" rx="3.6" ry="2.9" fill="#D5A37E"/>
+            <circle cx="17.2" cy="21.4" r="0.6" fill="#5A3A29"/>
+            <circle cx="19.4" cy="21.4" r="0.6" fill="#5A3A29"/>
+            <circle cx="18.3" cy="22.3" r="0.65" fill="#5A3A29"/>
+          </g>
         </svg>
       `;
     }
@@ -1088,300 +1329,27 @@
     // 4. 초기 샘플 데이터
     // =========================================================================
     const INITIAL_ITEMS = [
-      {
-        id: 'yuan-1',
-        childId: 'yuan',
-        name: '오트밀 케이블 골지 니트',
-        season: '겨울',
-        category: '상의',
-        size: '110',
-        status: '현재 입는 옷',
-        location: '유안이옷장',
-        color: '#E6DCCB',
-        image: null,
-        memo: '울 혼방이라 따뜻하고 까슬거리지 않음',
-        wearCount: 5,
-      },
-      {
-        id: 'yuan-2',
-        childId: 'yuan',
-        name: '세이지 덕다운 경량 패딩',
-        season: '겨울',
-        category: '아우터',
-        size: '120',
-        status: '현재 입는 옷',
-        location: '안방옷장',
-        color: '#94B3A0',
-        image: null,
-        memo: '부피 큰 겨울 아우터라 안방옷장에 보관',
-        wearCount: 8,
-      },
-      {
-        id: 'yuan-3',
-        childId: 'yuan',
-        name: '코코아 기모 코듀로이 팬츠',
-        season: '겨울',
-        category: '하의',
-        size: '110',
-        status: '현재 입는 옷',
-        location: '유안이옷장',
-        color: '#947766',
-        image: null,
-        memo: '허리 밴딩 편하고 무릎 늘어남 적음',
-        wearCount: 6,
-      },
-      {
-        id: 'yuan-4',
-        childId: 'yuan',
-        name: '소프트네이비 기모 맨투맨',
-        season: '봄·가을',
-        category: '상의',
-        size: '110',
-        status: '현재 입는 옷',
-        location: '유안이옷장',
-        color: '#4F6984',
-        image: null,
-        memo: '조끼 패딩 안에 레이어드하기 좋음',
-        wearCount: 4,
-      },
-      {
-        id: 'yuan-5',
-        childId: 'yuan',
-        name: '버터옐로우 순면 와플 실내복',
-        season: '봄·가을',
-        category: '실내복',
-        size: '110',
-        status: '현재 입는 옷',
-        location: '유안이옷장',
-        color: '#F3DC96',
-        image: null,
-        memo: '오가닉 코튼, 건조기 사용 가능',
-        wearCount: 9,
-      },
-      {
-        id: 'yuan-6',
-        childId: 'yuan',
-        name: '차콜 방울 골지 니트 비니',
-        season: '겨울',
-        category: '모자',
-        size: 'M',
-        status: '현재 입는 옷',
-        location: '유안이옷장',
-        color: '#4E4C4A',
-        image: null,
-        memo: '귀까지 포근하게 덮어주는 겨울 모자',
-        wearCount: 7,
-      },
-      {
-        id: 'yuan-7',
-        childId: 'yuan',
-        name: '오트밀 미끄럼방지 중목양말 세트',
-        season: '봄·가을',
-        category: '양말',
-        size: 'M',
-        status: '현재 입는 옷',
-        location: '유안이옷장',
-        color: '#E6DCCB',
-        image: null,
-        memo: '발목 고무줄 조임 적당한 데일리 양말',
-        wearCount: 11,
-      },
-      {
-        id: 'yuan-8',
-        childId: 'yuan',
-        name: '세이지 플리스 넥워머 목도리',
-        season: '겨울',
-        category: '악세서리',
-        size: 'M',
-        status: '현재 입는 옷',
-        location: '유안이옷장',
-        color: '#94B3A0',
-        image: null,
-        memo: '찍찍이 타입이라 아이 혼자 착용 가능',
-        wearCount: 5,
-      },
-      {
-        id: 'yuan-9',
-        childId: 'yuan',
-        name: '코랄핑크 스트라이프 긴팔 티셔츠',
-        season: '봄·가을',
-        category: '상의',
-        size: '100',
-        status: '물려줄옷',
-        location: '옷보관상자',
-        color: '#E88B84',
-        image: null,
-        memo: '소매가 짧아짐. 상태 깨끗해서 아윤이 물려줄 예정',
-        wearCount: 10,
-      },
-      {
-        id: 'yuan-10',
-        childId: 'yuan',
-        name: '파스텔블루 구름 누빔 실내복',
-        season: '겨울',
-        category: '실내복',
-        size: '100',
-        status: '물려줄옷',
-        location: '옷보관상자',
-        color: '#93B8D8',
-        image: null,
-        memo: '보풀 거의 없음, 아윤이 내년 겨울용으로 물려주기 딱 좋음',
-        wearCount: 8,
-      },
-      {
-        id: 'yuan-11',
-        childId: 'yuan',
-        name: '유치원 원복 상하 셋업',
-        season: '봄·가을',
-        category: '셋업',
-        size: '110',
-        status: '현재 입는 옷',
-        location: '유안이옷장',
-        color: '#94B3A0',
-        image: null,
-        memo: '행사일 및 견학 날 착용하는 상하의 세트',
-        wearCount: 4,
-      },
-      {
-        id: 'yuan-12',
-        childId: 'yuan',
-        name: '유소년 축구교실 레드 유니폼',
-        season: '여름',
-        category: '유니폼',
-        size: '110',
-        status: '현재 입는 옷',
-        location: '유안이옷장',
-        color: '#E88B84',
-        image: null,
-        memo: '토요일 축구 수업 전용 기능성 반팔 유니폼',
-        wearCount: 6,
-      },
-      {
-        id: 'ayun-1',
-        childId: 'ayun',
-        name: '더스티로즈 골지 바디슈트',
-        season: '봄·가을',
-        category: '실내복',
-        size: '85',
-        status: '현재 입는 옷',
-        location: '아윤이옷장',
-        color: '#E4B3BF',
-        image: null,
-        memo: '스냅 단추 튼튼하고 기저귀 갈기 편함',
-        wearCount: 7,
-      },
-      {
-        id: 'ayun-2',
-        childId: 'ayun',
-        name: '오트밀 폼폼 니트 가디건',
-        season: '겨울',
-        category: '상의',
-        size: '90',
-        status: '현재 입는 옷',
-        location: '아윤이옷장',
-        color: '#E6DCCB',
-        image: null,
-        memo: '원피스나 바디슈트 위에 걸치기 좋음',
-        wearCount: 4,
-      },
-      {
-        id: 'ayun-3',
-        childId: 'ayun',
-        name: '코코아 골지 니트 레깅스',
-        season: '겨울',
-        category: '하의',
-        size: '85',
-        status: '현재 입는 옷',
-        location: '아윤이옷장',
-        color: '#947766',
-        image: null,
-        memo: '신축성 좋아서 기어다니거나 걸을 때 편함',
-        wearCount: 6,
-      },
-      {
-        id: 'ayun-4',
-        childId: 'ayun',
-        name: '피치블러쉬 코듀로이 멜빵 원피스',
-        season: '겨울',
-        category: '원피스',
-        size: '90',
-        status: '현재 입는 옷',
-        location: '아윤이옷장',
-        color: '#F4BEB2',
-        image: null,
-        memo: '어깨끈 단추 2단 길이 조절 가능',
-        wearCount: 3,
-      },
-      {
-        id: 'ayun-5',
-        childId: 'ayun',
-        name: '버터옐로우 스웨이드 보행기화',
-        season: '봄·가을',
-        category: '신발',
-        size: '120',
-        status: '현재 입는 옷',
-        location: '아윤이침대밑서랍',
-        color: '#F3DC96',
-        image: null,
-        memo: '바닥 논슬립 처리되어 미끄럼 방지됨',
-        wearCount: 4,
-      },
-      {
-        id: 'ayun-6',
-        childId: 'ayun',
-        name: '오트밀 곰돌이 귀 니트 보넷',
-        season: '겨울',
-        category: '모자',
-        size: 'XS',
-        status: '현재 입는 옷',
-        location: '아윤이침대밑서랍',
-        color: '#E6DCCB',
-        image: null,
-        memo: '턱끈 매듭형, 외출 시 귀엽게 포인트',
-        wearCount: 5,
-      },
-      {
-        id: 'ayun-7',
-        childId: 'ayun',
-        name: '더스티로즈 프릴 니삭스 양말',
-        season: '봄·가을',
-        category: '양말',
-        size: 'S',
-        status: '현재 입는 옷',
-        location: '아윤이침대밑서랍',
-        color: '#E4B3BF',
-        image: null,
-        memo: '원피스나 레깅스 위에 덧신기 좋음',
-        wearCount: 6,
-      },
-      {
-        id: 'ayun-8',
-        childId: 'ayun',
-        name: '라벤더 리본 니트 헤어밴드',
-        season: '봄·가을',
-        category: '악세서리',
-        size: 'XS',
-        status: '현재 입는 옷',
-        location: '아윤이침대밑서랍',
-        color: '#C5B8DC',
-        image: null,
-        memo: '부드러운 밴드라 아기 이마에 자국 안 남음',
-        wearCount: 4,
-      },
-      {
-        id: 'ayun-9',
-        childId: 'ayun',
-        name: '오트밀 맨투맨 & 조거팬츠 셋업',
-        season: '봄·가을',
-        category: '셋업',
-        size: '90',
-        status: '현재 입는 옷',
-        location: '아윤이옷장',
-        color: '#E6DCCB',
-        image: null,
-        memo: '등원룩으로 위아래 한 번에 입히기 편한 트레이닝 셋업',
-        wearCount: 5,
-      },
+      { id: 'yuan-1', childId: 'yuan', name: '오트밀 케이블 골지 니트', season: '겨울', category: '상의', size: '110', status: '현재 입는 옷', location: '유안이옷장', color: '#E6DCCB', image: null, memo: '울 혼방이라 따뜻하고 까슬거리지 않음', wearCount: 5 },
+      { id: 'yuan-2', childId: 'yuan', name: '세이지 덕다운 경량 패딩', season: '겨울', category: '아우터', size: '120', status: '현재 입는 옷', location: '안방옷장', color: '#94B3A0', image: null, memo: '부피 큰 겨울 아우터라 안방옷장에 보관', wearCount: 8 },
+      { id: 'yuan-3', childId: 'yuan', name: '코코아 기모 코듀로이 팬츠', season: '겨울', category: '하의', size: '110', status: '현재 입는 옷', location: '유안이옷장', color: '#947766', image: null, memo: '허리 밴딩 편하고 무릎 늘어남 적음', wearCount: 6 },
+      { id: 'yuan-4', childId: 'yuan', name: '소프트네이비 기모 맨투맨', season: '봄·가을', category: '상의', size: '110', status: '현재 입는 옷', location: '유안이옷장', color: '#4F6984', image: null, memo: '조끼 패딩 안에 레이어드하기 좋음', wearCount: 4 },
+      { id: 'yuan-5', childId: 'yuan', name: '버터옐로우 순면 와플 실내복', season: '봄·가을', category: '실내복', size: '110', status: '현재 입는 옷', location: '유안이옷장', color: '#F3DC96', image: null, memo: '오가닉 코튼, 건조기 사용 가능', wearCount: 9 },
+      { id: 'yuan-6', childId: 'yuan', name: '차콜 방울 골지 니트 비니', season: '겨울', category: '모자', size: 'M', status: '현재 입는 옷', location: '유안이옷장', color: '#4E4C4A', image: null, memo: '귀까지 포근하게 덮어주는 겨울 모자', wearCount: 7 },
+      { id: 'yuan-7', childId: 'yuan', name: '오트밀 미끄럼방지 중목양말 세트', season: '봄·가을', category: '양말', size: 'M', status: '현재 입는 옷', location: '유안이옷장', color: '#E6DCCB', image: null, memo: '발목 고무줄 조임 적당한 데일리 양말', wearCount: 11 },
+      { id: 'yuan-8', childId: 'yuan', name: '세이지 플리스 넥워머 목도리', season: '겨울', category: '악세서리', size: 'M', status: '현재 입는 옷', location: '유안이옷장', color: '#94B3A0', image: null, memo: '찍찍이 타입이라 아이 혼자 착용 가능', wearCount: 5 },
+      { id: 'yuan-9', childId: 'yuan', name: '코랄핑크 스트라이프 긴팔 티셔츠', season: '봄·가을', category: '상의', size: '100', status: '물려줄옷', location: '옷보관상자', color: '#E88B84', image: null, memo: '소매가 짧아짐. 상태 깨끗해서 아윤이 물려줄 예정', wearCount: 10 },
+      { id: 'yuan-10', childId: 'yuan', name: '파스텔블루 구름 누빔 실내복', season: '겨울', category: '실내복', size: '100', status: '물려줄옷', location: '옷보관상자', color: '#93B8D8', image: null, memo: '보풀 거의 없음, 아윤이 내년 겨울용으로 물려주기 딱 좋음', wearCount: 8 },
+      { id: 'yuan-11', childId: 'yuan', name: '유치원 원복 상하 셋업', season: '봄·가을', category: '셋업', size: '110', status: '현재 입는 옷', location: '유안이옷장', color: '#94B3A0', image: null, memo: '행사일 및 견학 날 착용하는 상하의 세트', wearCount: 4 },
+      { id: 'yuan-12', childId: 'yuan', name: '유소년 축구교실 레드 유니폼', season: '여름', category: '유니폼', size: '110', status: '현재 입는 옷', location: '유안이옷장', color: '#E88B84', image: null, memo: '토요일 축구 수업 전용 기능성 반팔 유니폼', wearCount: 6 },
+      { id: 'ayun-1', childId: 'ayun', name: '더스티로즈 골지 바디슈트', season: '봄·가을', category: '실내복', size: '85', status: '현재 입는 옷', location: '아윤이옷장', color: '#E4B3BF', image: null, memo: '스냅 단추 튼튼하고 기저귀 갈기 편함', wearCount: 7 },
+      { id: 'ayun-2', childId: 'ayun', name: '오트밀 폼폼 니트 가디건', season: '겨울', category: '상의', size: '90', status: '현재 입는 옷', location: '아윤이옷장', color: '#E6DCCB', image: null, memo: '원피스나 바디슈트 위에 걸치기 좋음', wearCount: 4 },
+      { id: 'ayun-3', childId: 'ayun', name: '코코아 골지 니트 레깅스', season: '겨울', category: '하의', size: '85', status: '현재 입는 옷', location: '아윤이옷장', color: '#947766', image: null, memo: '신축성 좋아서 기어다니거나 걸을 때 편함', wearCount: 6 },
+      { id: 'ayun-4', childId: 'ayun', name: '피치블러쉬 코듀로이 멜빵 원피스', season: '겨울', category: '원피스', size: '90', status: '현재 입는 옷', location: '아윤이옷장', color: '#F4BEB2', image: null, memo: '어깨끈 단추 2단 길이 조절 가능', wearCount: 3 },
+      { id: 'ayun-5', childId: 'ayun', name: '버터옐로우 스웨이드 보행기화', season: '봄·가을', category: '신발', size: '120', status: '현재 입는 옷', location: '아윤이침대밑서랍', color: '#F3DC96', image: null, memo: '바닥 논슬립 처리되어 미끄럼 방지됨', wearCount: 4 },
+      { id: 'ayun-6', childId: 'ayun', name: '오트밀 곰돌이 귀 니트 보넷', season: '겨울', category: '모자', size: 'XS', status: '현재 입는 옷', location: '아윤이침대밑서랍', color: '#E6DCCB', image: null, memo: '턱끈 매듭형, 외출 시 귀엽게 포인트', wearCount: 5 },
+      { id: 'ayun-7', childId: 'ayun', name: '더스티로즈 프릴 니삭스 양말', season: '봄·가을', category: '양말', size: 'S', status: '현재 입는 옷', location: '아윤이침대밑서랍', color: '#E4B3BF', image: null, memo: '원피스나 레깅스 위에 덧신기 좋음', wearCount: 6 },
+      { id: 'ayun-8', childId: 'ayun', name: '라벤더 리본 니트 헤어밴드', season: '봄·가을', category: '악세서리', size: 'XS', status: '현재 입는 옷', location: '아윤이침대밑서랍', color: '#C5B8DC', image: null, memo: '부드러운 밴드라 아기 이마에 자국 안 남음', wearCount: 4 },
+      { id: 'ayun-9', childId: 'ayun', name: '오트밀 맨투맨 & 조거팬츠 셋업', season: '봄·가을', category: '셋업', size: '90', status: '현재 입는 옷', location: '아윤이옷장', color: '#E6DCCB', image: null, memo: '등원룩으로 위아래 한 번에 입히기 편한 트레이닝 셋업', wearCount: 5 },
     ];
 
     const INITIAL_LOGS = [
@@ -1418,6 +1386,8 @@
     // 5. 애플리케이션 상태 관리 (IndexedDB 비동기 로드 & 저장)
     // =========================================================================
     let state = {
+      children: [],
+      options: JSON.parse(JSON.stringify(DEFAULT_OPTIONS)),
       items: [],
       logs: [],
       activeChild: 'yuan',
@@ -1437,17 +1407,39 @@
       tempLogOccasion: OCCASION_TAGS[0],
       tempLogPhoto: null,
       toastCallback: null,
+      activeSettingsTab: 'children',
+      avatarUploadTargetChildId: null,
     };
 
     async function loadState() {
       try {
+        const idbChildren = await idbGet('children');
+        const idbOptions = await idbGet('options');
         const idbItems = await idbGet('items');
         const idbLogs = await idbGet('logs');
+
+        if (Array.isArray(idbChildren) && idbChildren.length > 0) {
+          state.children = idbChildren;
+        } else {
+          state.children = JSON.parse(JSON.stringify(DEFAULT_CHILDREN));
+          await persistChildren();
+        }
+
+        if (idbOptions && typeof idbOptions === 'object') {
+          state.options = {
+            locations: Array.isArray(idbOptions.locations) && idbOptions.locations.length ? idbOptions.locations : [...DEFAULT_OPTIONS.locations],
+            sizes: Array.isArray(idbOptions.sizes) && idbOptions.sizes.length ? idbOptions.sizes : [...DEFAULT_OPTIONS.sizes],
+            categories: Array.isArray(idbOptions.categories) && idbOptions.categories.length ? idbOptions.categories : [...DEFAULT_OPTIONS.categories],
+            statuses: Array.isArray(idbOptions.statuses) && idbOptions.statuses.length ? idbOptions.statuses : [...DEFAULT_OPTIONS.statuses],
+          };
+        } else {
+          state.options = JSON.parse(JSON.stringify(DEFAULT_OPTIONS));
+          await persistOptions();
+        }
 
         if (Array.isArray(idbItems)) {
           state.items = idbItems;
         } else {
-          // 기존 localStorage에 저장된 데이터가 있으면 자동 이전
           const legacyItems = localStorage.getItem(LEGACY_KEY_ITEMS);
           state.items = legacyItems ? JSON.parse(legacyItems) : JSON.parse(JSON.stringify(INITIAL_ITEMS));
           await persistItems();
@@ -1460,12 +1452,21 @@
           state.logs = legacyLogs ? JSON.parse(legacyLogs) : JSON.parse(JSON.stringify(INITIAL_LOGS));
           await persistLogs();
         }
+
+        if (!state.children.some(c => c.id === state.activeChild)) {
+          state.activeChild = state.children[0].id;
+        }
       } catch (e) {
         console.error('데이터 불러오기 오류:', e);
+        state.children = JSON.parse(JSON.stringify(DEFAULT_CHILDREN));
+        state.options = JSON.parse(JSON.stringify(DEFAULT_OPTIONS));
         state.items = JSON.parse(JSON.stringify(INITIAL_ITEMS));
         state.logs = JSON.parse(JSON.stringify(INITIAL_LOGS));
       }
     }
+
+    async function persistChildren() { await idbSet('children', state.children); }
+    async function persistOptions() { await idbSet('options', state.options); }
 
     async function persistItems() {
       try {
@@ -1486,7 +1487,6 @@
       }
     }
 
-    // 현재 저장 용량 및 등록 수 표시
     function updateStorageStatus() {
       const labelEl = document.getElementById('storage-usage-label');
       if (!labelEl) return;
@@ -1496,12 +1496,15 @@
     }
 
     // =========================================================================
-    // 6. 백업 파일(.json) 내보내기 / 불러오기 기능 (휴대폰 교체 대비)
+    // 6. 백업 파일(.json) 내보내기 / 불러오기 기능
     // =========================================================================
     function exportBackupFile() {
       const backupPayload = {
-        app: '유안·아윤 옷장 & 착장기록',
+        app: '옷장 | OOTD',
+        copyright: 'Copyright (c) 2026 @ppoyomi_. All rights reserved.',
         exportedAt: new Date().toISOString(),
+        children: state.children,
+        options: state.options,
         items: state.items,
         logs: state.logs,
         avatars: customAvatars,
@@ -1516,13 +1519,13 @@
 
       const a = document.createElement('a');
       a.href = url;
-      a.download = `유안아윤_옷장백업_${y}${m}${d}.json`;
+      a.download = `옷장OOTD_백업_${y}${m}${d}.json`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
 
-      showToast(`총 ${state.items.length}벌 옷장 백업 파일이 저장되었습니다!`);
+      showToast(`총 ${state.items.length}벌 옷장 및 설정 백업 파일이 저장되었습니다!`);
     }
 
     function handleImportBackup(event) {
@@ -1537,6 +1540,17 @@
             showToast('올바른 옷장 백업 파일이 아닙니다.');
             return;
           }
+          if (Array.isArray(parsed.children) && parsed.children.length > 0) {
+            state.children = parsed.children;
+          }
+          if (parsed.options && typeof parsed.options === 'object') {
+            state.options = {
+              locations: parsed.options.locations || [...DEFAULT_OPTIONS.locations],
+              sizes: parsed.options.sizes || [...DEFAULT_OPTIONS.sizes],
+              categories: parsed.options.categories || [...DEFAULT_OPTIONS.categories],
+              statuses: parsed.options.statuses || [...DEFAULT_OPTIONS.statuses],
+            };
+          }
           state.items = parsed.items;
           state.logs = Array.isArray(parsed.logs) ? parsed.logs : [];
           if (parsed.avatars) {
@@ -1544,9 +1558,11 @@
             await persistCustomAvatars();
           }
           state.selectedItemIds = [];
+          state.activeChild = state.children[0].id;
+          await persistChildren();
+          await persistOptions();
           await persistItems();
           await persistLogs();
-          initStaticAvatars();
           renderAll();
           showToast(`백업 파일에서 총 ${state.items.length}벌을 성공적으로 복원했습니다!`);
         } catch (err) {
@@ -1562,14 +1578,9 @@
     // =========================================================================
     // 7. UI 렌더링 파이프라인
     // =========================================================================
-    function initStaticAvatars() {
-      document.getElementById('switch-avatar-yuan').innerHTML = getChildAvatarHTML('yuan');
-      document.getElementById('switch-avatar-ayun').innerHTML = getChildAvatarHTML('ayun');
-
-      updateDynamicAges();
-
-      document.getElementById('header-brand-icon').innerHTML = getBearWardrobeIconSVG('w-5 h-5');
-      document.getElementById('tab-icon-wardrobe').innerHTML = getBearWardrobeIconSVG('w-[18px] h-[18px]');
+    function initStaticIcons() {
+      document.getElementById('header-brand-icon').innerHTML = getTitleWardrobeIconSVG('w-[29px] h-[28px]');
+      document.getElementById('tab-icon-wardrobe').innerHTML = getWardrobeTabIconSVG('w-6 h-6 shrink-0');
       document.getElementById('tab-icon-outfitlog').innerHTML = getJewelHeartIconSVG('w-4 h-4');
       document.getElementById('hint-heart-icon').innerHTML = getJewelHeartIconSVG('w-3.5 h-3.5');
       document.getElementById('logview-heart-icon').innerHTML = getJewelHeartIconSVG('w-4 h-4');
@@ -1579,18 +1590,7 @@
       document.getElementById('logmodal-heart-icon').innerHTML = getJewelHeartIconSVG('w-4 h-4');
     }
 
-    function updateDynamicAges() {
-      const yuanAge = getChildKoreanAge('yuan');
-      const ayunAge = getChildKoreanAge('ayun');
-
-      document.getElementById('switch-age-yuan').textContent = `(${yuanAge}세)`;
-      document.getElementById('switch-age-ayun').textContent = `(${ayunAge}세)`;
-      document.getElementById('modal-radio-label-yuan').textContent = `유안 (${yuanAge}세)`;
-      document.getElementById('modal-radio-label-ayun').textContent = `아윤 (${ayunAge}세)`;
-    }
-
     function renderAll() {
-      updateDynamicAges();
       renderHeaderAndSummary();
 
       if (state.activeMainTab === 'wardrobe') {
@@ -1610,34 +1610,63 @@
     }
 
     function renderHeaderAndSummary() {
-      const yuanItems = state.items.filter(i => i.childId === 'yuan');
-      const ayunItems = state.items.filter(i => i.childId === 'ayun');
+      const resolvedTitle = getResolvedAppTitle();
+      document.title = resolvedTitle;
+      const titleEl = document.getElementById('header-main-title');
+      if (titleEl) titleEl.textContent = resolvedTitle;
 
-      document.getElementById('switch-badge-yuan').textContent = `${yuanItems.length}벌`;
-      document.getElementById('switch-badge-ayun').textContent = `${ayunItems.length}벌`;
-
-      const btnYuan = document.getElementById('switch-btn-yuan');
-      const btnAyun = document.getElementById('switch-btn-ayun');
-      const badgeYuan = document.getElementById('switch-badge-yuan');
-      const badgeAyun = document.getElementById('switch-badge-ayun');
-
-      if (state.activeChild === 'yuan') {
-        btnYuan.className = 'flex items-center justify-between gap-1.5 p-2 rounded-xl transition-all text-left min-w-0 bg-white shadow-2xs ring-2 ring-prince-500';
-        badgeYuan.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 whitespace-nowrap bg-prince-500 text-white';
-
-        btnAyun.className = 'flex items-center justify-between gap-1.5 p-2 rounded-xl transition-all text-left min-w-0 opacity-80 hover:opacity-100 hover:bg-white/70';
-        badgeAyun.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 whitespace-nowrap bg-sage-50 text-muted border border-sand';
+      const switchContainer = document.getElementById('children-switch-container');
+      const count = state.children.length;
+      if (count === 1) {
+        switchContainer.className = 'grid grid-cols-1 gap-2 p-1.5 rounded-2xl bg-[#FAF2F3] border border-sand';
+      } else if (count === 2) {
+        switchContainer.className = 'grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-[#FAF2F3] border border-sand';
       } else {
-        btnAyun.className = 'flex items-center justify-between gap-1.5 p-2 rounded-xl transition-all text-left min-w-0 bg-white shadow-2xs ring-2 ring-princess-500';
-        badgeAyun.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 whitespace-nowrap bg-princess-500 text-white';
-
-        btnYuan.className = 'flex items-center justify-between gap-1.5 p-2 rounded-xl transition-all text-left min-w-0 opacity-80 hover:opacity-100 hover:bg-white/70';
-        badgeYuan.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 whitespace-nowrap bg-sage-50 text-muted border border-sand';
+        switchContainer.className = 'flex items-center gap-2 p-1.5 rounded-2xl bg-[#FAF2F3] border border-sand overflow-x-auto no-scrollbar';
       }
 
-      document.getElementById('summary-card-avatar').innerHTML = getChildAvatarHTML(state.activeChild);
+      switchContainer.innerHTML = state.children.map(child => {
+        const isActive = child.id === state.activeChild;
+        const theme = getChildTheme(child.theme);
+        const age = getChildKoreanAge(child);
+        const childItemsCount = state.items.filter(i => i.childId === child.id).length;
+        const sizeCls = count >= 3 ? 'min-w-[175px] shrink-0' : '';
 
-      const currentItems = state.activeChild === 'yuan' ? yuanItems : ayunItems;
+        const btnClass = isActive
+          ? `flex items-center justify-between gap-1.5 p-2 rounded-xl transition-all text-left min-w-0 bg-white shadow-2xs ring-2 ${theme.ring} ${sizeCls}`
+          : `flex items-center justify-between gap-1.5 p-2 rounded-xl transition-all text-left min-w-0 opacity-80 hover:opacity-100 hover:bg-white/70 ${sizeCls}`;
+
+        const badgeClass = isActive
+          ? `text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 whitespace-nowrap ${theme.badge}`
+          : 'text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 whitespace-nowrap bg-sage-50 text-muted border border-sand';
+
+        return `
+          <button
+            type="button"
+            onclick="switchChild('${child.id}')"
+            class="${btnClass}"
+          >
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="w-11 h-11 rounded-full overflow-hidden shrink-0 shadow-2xs bg-white border ${theme.border}">
+                ${getChildAvatarHTML(child)}
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1 flex-nowrap">
+                  <span class="child-name-horizontal text-sm font-bold text-charcoal">${child.name}</span>
+                  <span class="text-[11px] font-medium text-muted whitespace-nowrap">(${age}세)</span>
+                </div>
+                <p class="text-[10px] text-muted whitespace-nowrap">주력 ${child.sizeRange || '자유'}</p>
+              </div>
+            </div>
+            <span class="${badgeClass}">${childItemsCount}벌</span>
+          </button>
+        `;
+      }).join('');
+
+      const activeChildObj = getChildById(state.activeChild);
+      document.getElementById('summary-card-avatar').innerHTML = getChildAvatarHTML(activeChildObj);
+
+      const currentItems = state.items.filter(i => i.childId === state.activeChild);
       const wearingCnt = currentItems.filter(i => i.status === '현재 입는 옷').length;
       const organizeCnt = currentItems.filter(i => ['물려줄옷', '당근예정', '버릴것'].includes(i.status)).length;
 
@@ -1651,11 +1680,11 @@
       document.getElementById('main-log-badge').textContent = childLogCount;
 
       if (state.activeMainTab === 'wardrobe') {
-        tabWardrobe.className = 'py-2.5 text-xs font-bold border-b-2 border-sage-500 text-charcoal flex items-center justify-center gap-1.5 transition';
-        tabOutfitLog.className = 'py-2.5 text-xs font-semibold border-b-2 border-transparent text-muted hover:text-charcoal flex items-center justify-center gap-1.5 transition';
+        tabWardrobe.className = 'h-11 text-xs font-bold border-b-2 border-sage-500 text-charcoal flex items-center justify-center gap-1.5 transition';
+        tabOutfitLog.className = 'h-11 text-xs font-semibold border-b-2 border-transparent text-muted hover:text-charcoal flex items-center justify-center gap-1.5 transition';
       } else {
-        tabOutfitLog.className = 'py-2.5 text-xs font-bold border-b-2 border-sage-500 text-charcoal flex items-center justify-center gap-1.5 transition';
-        tabWardrobe.className = 'py-2.5 text-xs font-semibold border-b-2 border-transparent text-muted hover:text-charcoal flex items-center justify-center gap-1.5 transition';
+        tabOutfitLog.className = 'h-11 text-xs font-bold border-b-2 border-sage-500 text-charcoal flex items-center justify-center gap-1.5 transition';
+        tabWardrobe.className = 'h-11 text-xs font-semibold border-b-2 border-transparent text-muted hover:text-charcoal flex items-center justify-center gap-1.5 transition';
       }
     }
 
@@ -1667,22 +1696,22 @@
         }">${s}</button>`;
       }).join('');
 
-      document.getElementById('filter-pills-category').innerHTML = ['전체', ...CATEGORIES].map(c => {
+      document.getElementById('filter-pills-category').innerHTML = ['전체', ...state.options.categories].map(c => {
         const active = state.filters.category === c;
         return `<button type="button" onclick="updateFilter('category', '${c}')" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${
           active ? 'bg-sage-500 text-white border-sage-500' : 'bg-cream text-muted border-sand hover:bg-sage-50'
         }">${c}</button>`;
       }).join('');
 
-      document.getElementById('filter-select-size').innerHTML = ['전체', ...SIZES]
+      document.getElementById('filter-select-size').innerHTML = ['전체', ...state.options.sizes]
         .map(sz => `<option value="${sz}" ${state.filters.size === sz ? 'selected' : ''}>${sz === '전체' ? '전체 사이즈' : sz}</option>`)
         .join('');
 
-      document.getElementById('filter-select-status').innerHTML = ['전체', ...STATUSES]
+      document.getElementById('filter-select-status').innerHTML = ['전체', ...state.options.statuses]
         .map(st => `<option value="${st}" ${state.filters.status === st ? 'selected' : ''}>${st === '전체' ? '전체 상태' : st}</option>`)
         .join('');
 
-      document.getElementById('filter-select-location').innerHTML = ['전체', ...STORAGE_LOCATIONS]
+      document.getElementById('filter-select-location').innerHTML = ['전체', ...state.options.locations]
         .map(loc => `<option value="${loc}" ${state.filters.location === loc ? 'selected' : ''}>${loc === '전체' ? '전체 보관위치' : loc}</option>`)
         .join('');
     }
@@ -1705,7 +1734,8 @@
         return true;
       });
 
-      const childName = state.activeChild === 'yuan' ? '유안' : '아윤';
+      const childObj = getChildById(state.activeChild);
+      const childName = childObj ? childObj.name : '';
       const summaryParts = [childName];
       if (f.season !== '전체') summaryParts.push(f.season);
       if (f.category !== '전체') summaryParts.push(f.category);
@@ -1736,30 +1766,49 @@
       }
 
       emptyEl.classList.add('hidden');
+      const otherChildren = state.children.filter(c => c.id !== state.activeChild);
 
       grid.innerHTML = matched.map(item => {
         const isSelected = state.selectedItemIds.includes(item.id);
-        const badgeStyle = STATUS_BADGE_MAP[item.status] || 'bg-stone-100 text-stone-700 border-stone-200';
+        const badgeStyle = STATUS_BADGE_MAP[item.status] || 'bg-sage-50 text-sage-700 border-sage-200';
         const wearCount = item.wearCount || 0;
 
         const thumbHTML = item.image
           ? `<img src="${item.image}" alt="${item.name}" loading="lazy" class="w-full h-full object-cover" />`
           : `<div class="w-full h-full flex items-center justify-center bg-[#FAF6F5]">${renderCategorySVG(item.category, item.color, 'w-20 h-20')}</div>`;
 
-        const showHandDown = item.childId === 'yuan' && item.status === '물려줄옷';
-        const handDownButtonHTML = showHandDown
-          ? `
-            <div class="px-2.5 pb-2.5">
-              <button
-                type="button"
-                onclick="event.stopPropagation(); handDownToAyun('${item.id}')"
-                class="w-full py-1.5 px-2 rounded-xl bg-princess-500 hover:bg-princess-600 text-white text-[11px] font-bold shadow-2xs transition active:scale-95"
-              >
-                아윤이에게 물려주기
-              </button>
-            </div>
-          `
-          : '';
+        const showHandDown = item.status === '물려줄옷' && otherChildren.length > 0;
+        let handDownButtonHTML = '';
+        if (showHandDown) {
+          if (otherChildren.length === 1) {
+            const target = otherChildren[0];
+            handDownButtonHTML = `
+              <div class="px-2.5 pb-2.5">
+                <button
+                  type="button"
+                  onclick="event.stopPropagation(); handDownToChild('${item.id}', '${target.id}')"
+                  class="w-full py-1.5 px-2 rounded-xl bg-princess-500 hover:bg-princess-600 text-white text-[11px] font-bold shadow-2xs transition active:scale-95"
+                >
+                  ${target.name}에게 물려주기
+                </button>
+              </div>
+            `;
+          } else {
+            handDownButtonHTML = `
+              <div class="px-2.5 pb-2.5 flex items-center gap-1 flex-wrap">
+                ${otherChildren.map(target => `
+                  <button
+                    type="button"
+                    onclick="event.stopPropagation(); handDownToChild('${item.id}', '${target.id}')"
+                    class="flex-1 min-w-[60px] py-1.5 px-1.5 rounded-xl bg-princess-500 hover:bg-princess-600 text-white text-[10px] font-bold shadow-2xs transition active:scale-95 truncate"
+                  >
+                    ${target.name} 주기
+                  </button>
+                `).join('')}
+              </div>
+            `;
+          }
+        }
 
         return `
           <article
@@ -1774,7 +1823,7 @@
               <button
                 type="button"
                 onclick="event.stopPropagation(); toggleSelectCard('${item.id}')"
-                aria-label="착장기록 코디에 선택"
+                aria-label="OOTD 코디에 선택"
                 class="absolute top-2 left-2 w-7 h-7 rounded-xl flex items-center justify-center border shadow-2xs transition active:scale-90 ${
                   isSelected
                     ? 'bg-sage-500 border-sage-500 text-white'
@@ -1810,8 +1859,9 @@
     }
 
     function renderOutfitLogView() {
-      const childName = state.activeChild === 'yuan' ? '유안' : '아윤';
-      document.getElementById('outfitlog-title').textContent = `${childName}의 착장기록`;
+      const childObj = getChildById(state.activeChild);
+      const childName = childObj ? childObj.name : '';
+      document.getElementById('outfitlog-title').textContent = `${childName} OOTD`;
 
       document.getElementById('outfitlog-occasion-pills').innerHTML = ['전체', ...OCCASION_TAGS].map(occ => {
         const active = state.logOccasionFilter === occ;
@@ -1881,7 +1931,7 @@
                 type="button"
                 onclick="deleteOutfitLog('${entry.id}')"
                 class="text-muted hover:text-red-600 p-1 rounded-lg transition"
-                title="착장기록 삭제"
+                title="OOTD 기록 삭제"
               >
                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
               </button>
@@ -1999,19 +2049,24 @@
       lucide.createIcons();
     }
 
-    async function handDownToAyun(itemId) {
+    async function handDownToChild(itemId, targetChildId) {
       const item = state.items.find(i => i.id === itemId);
-      if (!item) return;
+      const targetChild = getChildById(targetChildId);
+      if (!item || !targetChild) return;
 
-      item.childId = 'ayun';
-      item.status = '내년용(큼)';
-      item.location = '옷보관상자';
+      item.childId = targetChild.id;
+      if (state.options.statuses.includes('내년용(큼)')) {
+        item.status = '내년용(큼)';
+      }
+      if (state.options.locations.includes('옷보관상자')) {
+        item.location = '옷보관상자';
+      }
 
       state.selectedItemIds = state.selectedItemIds.filter(id => id !== itemId);
 
       await persistItems();
       renderAll();
-      showToast(`'${item.name}'을(를) 아윤이 옷장(내년용 · 옷보관상자)으로 물려주었습니다!`);
+      showToast(`'${item.name}'을(를) ${targetChild.name} 옷장으로 물려주었습니다!`);
     }
 
     // =========================================================================
@@ -2019,14 +2074,32 @@
     // =========================================================================
     function populateItemSelects() {
       document.getElementById('form-season').innerHTML = SEASONS.map(s => `<option value="${s}">${s}</option>`).join('');
-      document.getElementById('form-category').innerHTML = CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
-      document.getElementById('form-size').innerHTML = SIZES.map(sz => `<option value="${sz}">${sz}</option>`).join('');
-      document.getElementById('form-status').innerHTML = STATUSES.map(st => `<option value="${st}">${st}</option>`).join('');
-      document.getElementById('form-location').innerHTML = STORAGE_LOCATIONS.map(loc => `<option value="${loc}">${loc}</option>`).join('');
+      document.getElementById('form-category').innerHTML = state.options.categories.map(c => `<option value="${c}">${c}</option>`).join('');
+      document.getElementById('form-size').innerHTML = state.options.sizes.map(sz => `<option value="${sz}">${sz}</option>`).join('');
+      document.getElementById('form-status').innerHTML = state.options.statuses.map(st => `<option value="${st}">${st}</option>`).join('');
+      document.getElementById('form-location').innerHTML = state.options.locations.map(loc => `<option value="${loc}">${loc}</option>`).join('');
+    }
+
+    function renderModalChildRadios(selectedChildId) {
+      const container = document.getElementById('modal-child-radios');
+      container.className = state.children.length === 1 ? 'grid grid-cols-1 gap-2' : 'grid grid-cols-2 gap-2';
+
+      container.innerHTML = state.children.map(child => {
+        const theme = getChildTheme(child.theme);
+        const age = getChildKoreanAge(child);
+        const checked = child.id === selectedChildId ? 'checked' : '';
+        return `
+          <label class="cursor-pointer">
+            <input type="radio" name="formChildId" value="${child.id}" class="peer sr-only" ${checked} />
+            <div class="py-2.5 px-3 rounded-xl bg-white border border-sand text-xs font-bold text-muted text-center ${theme.radio} transition truncate">
+              ${child.name} (${age}세)
+            </div>
+          </label>
+        `;
+      }).join('');
     }
 
     function openItemModal(editId = null) {
-      updateDynamicAges();
       populateItemSelects();
       toggleDeleteItemConfirm(false);
       document.getElementById('item-compress-badge').classList.add('hidden');
@@ -2035,32 +2108,54 @@
         const item = state.items.find(i => i.id === editId);
         if (!item) return;
 
+        renderModalChildRadios(item.childId);
         document.getElementById('item-modal-title').textContent = '옷 상세 정보 · 수정';
         document.getElementById('form-item-id').value = item.id;
-        document.querySelector(`input[name="formChildId"][value="${item.childId}"]`).checked = true;
         document.getElementById('form-name').value = item.name;
         document.getElementById('form-season').value = item.season;
-        document.getElementById('form-category').value = item.category;
-        document.getElementById('form-size').value = item.size;
-        document.getElementById('form-status').value = item.status;
-        document.getElementById('form-location').value = STORAGE_LOCATIONS.includes(item.location) ? item.location : STORAGE_LOCATIONS[0];
+        document.getElementById('form-category').value = state.options.categories.includes(item.category) ? item.category : state.options.categories[0];
+        document.getElementById('form-size').value = state.options.sizes.includes(item.size) ? item.size : state.options.sizes[0];
+        document.getElementById('form-status').value = state.options.statuses.includes(item.status) ? item.status : state.options.statuses[0];
+        document.getElementById('form-location').value = state.options.locations.includes(item.location) ? item.location : state.options.locations[0];
         document.getElementById('form-memo').value = item.memo || '';
 
         state.tempItemImage = item.image || null;
         state.tempItemColor = item.color || COLOR_SWATCHES[0].hex;
 
-        document.getElementById('modal-handdown-wrap').classList.toggle('hidden', item.childId !== 'yuan');
+        const otherChildren = state.children.filter(c => c.id !== item.childId);
+        const handdownWrap = document.getElementById('modal-handdown-wrap');
+        if (otherChildren.length > 0) {
+          handdownWrap.classList.remove('hidden');
+          document.getElementById('modal-handdown-targets').innerHTML = otherChildren.map(target => `
+            <button
+              type="button"
+              onclick="handDownFromModal('${target.id}')"
+              class="flex-1 min-w-[110px] py-2.5 px-3 rounded-xl bg-princess-500 hover:bg-princess-600 text-white text-xs font-bold shadow-2xs flex items-center justify-center gap-1.5 transition active:scale-[0.99]"
+            >
+              <i data-lucide="gift" class="w-4 h-4"></i>
+              <span>${target.name}에게 물려주기</span>
+            </button>
+          `).join('');
+        } else {
+          handdownWrap.classList.add('hidden');
+        }
+
         document.getElementById('modal-delete-wrap').classList.remove('hidden');
       } else {
+        renderModalChildRadios(state.activeChild);
         document.getElementById('item-modal-title').textContent = '새 옷 등록';
         document.getElementById('form-item-id').value = '';
-        document.querySelector(`input[name="formChildId"][value="${state.activeChild}"]`).checked = true;
         document.getElementById('form-name').value = '';
         document.getElementById('form-season').value = '겨울';
-        document.getElementById('form-category').value = '상의';
-        document.getElementById('form-size').value = state.activeChild === 'yuan' ? '110' : '90';
-        document.getElementById('form-status').value = '현재 입는 옷';
-        document.getElementById('form-location').value = state.activeChild === 'yuan' ? '유안이옷장' : '아윤이옷장';
+        document.getElementById('form-category').value = state.options.categories[0] || '상의';
+        document.getElementById('form-size').value = state.options.sizes.includes('110') && state.activeChild === 'yuan'
+          ? '110'
+          : (state.options.sizes.includes('90') ? '90' : state.options.sizes[0]);
+        document.getElementById('form-status').value = state.options.statuses[0] || '현재 입는 옷';
+        const defaultLoc = state.activeChild === 'yuan' && state.options.locations.includes('유안이옷장')
+          ? '유안이옷장'
+          : (state.activeChild === 'ayun' && state.options.locations.includes('아윤이옷장') ? '아윤이옷장' : state.options.locations[0]);
+        document.getElementById('form-location').value = defaultLoc;
         document.getElementById('form-memo').value = '';
 
         state.tempItemImage = null;
@@ -2179,7 +2274,8 @@
     async function saveClothingItem(event) {
       event.preventDefault();
       const editId = document.getElementById('form-item-id').value;
-      const childId = document.querySelector('input[name="formChildId"]:checked').value;
+      const checkedRadio = document.querySelector('input[name="formChildId"]:checked');
+      const childId = checkedRadio ? checkedRadio.value : state.activeChild;
       const name = document.getElementById('form-name').value.trim();
       if (!name) return;
 
@@ -2208,7 +2304,8 @@
           ...payload,
           wearCount: 0,
         });
-        showToast(`${childId === 'yuan' ? '유안' : '아윤'} 옷장에 '${name}'이(가) 등록되었습니다.`);
+        const childObj = getChildById(childId);
+        showToast(`${childObj ? childObj.name : '아이'} 옷장에 '${name}'이(가) 등록되었습니다.`);
       }
 
       state.activeChild = childId;
@@ -2217,11 +2314,11 @@
       renderAll();
     }
 
-    function handDownFromModal() {
+    function handDownFromModal(targetChildId) {
       const editId = document.getElementById('form-item-id').value;
       if (!editId) return;
       closeItemModal();
-      handDownToAyun(editId);
+      handDownToChild(editId, targetChildId);
     }
 
     function toggleDeleteItemConfirm(show) {
@@ -2244,7 +2341,7 @@
     }
 
     // =========================================================================
-    // 10. 착장기록 모달 & 저장/삭제
+    // 10. OOTD 남기기 모달 & 저장/삭제
     // =========================================================================
     function openOutfitLogModal() {
       const selectedItems = state.selectedItemIds
@@ -2253,8 +2350,9 @@
 
       if (selectedItems.length === 0) return;
 
-      const childName = state.activeChild === 'yuan' ? '유안' : '아윤';
-      document.getElementById('outfitlog-modal-title').textContent = `${childName} 착장기록 남기기`;
+      const childObj = getChildById(state.activeChild);
+      const childName = childObj ? childObj.name : '';
+      document.getElementById('outfitlog-modal-title').textContent = `${childName} OOTD에 남기기`;
       document.getElementById('log-modal-item-count').textContent = selectedItems.length;
 
       const kstNow = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Seoul' }));
@@ -2371,7 +2469,7 @@
       closeOutfitLogModal();
       renderAll();
 
-      showToast('착장기록이 저장되고 착용 횟수가 누적되었습니다!', () => {
+      showToast('OOTD에 저장되고 착용 횟수가 누적되었습니다!', () => {
         switchMainTab('outfitlog');
       });
     }
@@ -2380,11 +2478,376 @@
       state.logs = state.logs.filter(l => l.id !== logId);
       await persistLogs();
       renderAll();
-      showToast('착장기록이 삭제되었습니다.');
+      showToast('OOTD 기록이 삭제되었습니다.');
     }
 
     // =========================================================================
-    // 11. 초기 샘플 복원 & 유틸리티
+    // 11. 전체설정 통합 관리 모달 (아이 · 보관위치 · 사이즈 · 종류 · 상태)
+    // =========================================================================
+    const OPTION_META = {
+      locations: {
+        desc: '우리 집의 서랍장, 드레스룸, 리빙박스 등 보관위치를 자유롭게 추가·수정·삭제할 수 있습니다.',
+        placeholder: '새 보관위치 입력 (예: 드레스룸 행거, 베란다 리빙박스)',
+        itemKey: 'location',
+        filterKey: 'location',
+      },
+      sizes: {
+        desc: '아이 연령대에 맞는 옷·신발 사이즈 항목을 자유롭게 추가·수정·삭제할 수 있습니다.',
+        placeholder: '새 사이즈 입력 (예: 70, 140, 150mm, S)',
+        itemKey: 'size',
+        filterKey: 'size',
+      },
+      categories: {
+        desc: '자주 관리하는 의류·잡화 카테고리를 자유롭게 추가·수정·삭제할 수 있습니다.',
+        placeholder: '새 옷 종류 입력 (예: 수영복, 한복, 가방)',
+        itemKey: 'category',
+        filterKey: 'category',
+      },
+      statuses: {
+        desc: '옷의 보관 및 착용 상태 태그를 자유롭게 추가·수정·삭제할 수 있습니다.',
+        placeholder: '새 상태 입력 (예: 세탁소, 당근예정, 선물용)',
+        itemKey: 'status',
+        filterKey: 'status',
+      },
+    };
+
+    function openSettingsModal(initialTab = 'children') {
+      document.getElementById('settings-modal').classList.remove('hidden');
+      switchSettingsTab(initialTab);
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settings-modal').classList.add('hidden');
+      renderAll();
+    }
+
+    function switchSettingsTab(tabKey) {
+      state.activeSettingsTab = tabKey;
+
+      ['children', 'locations', 'sizes', 'categories', 'statuses'].forEach(t => {
+        const btn = document.getElementById(`stab-${t}`);
+        if (!btn) return;
+        btn.className = t === tabKey
+          ? 'settings-tab shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition bg-sage-500 text-white shadow-2xs'
+          : 'settings-tab shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition bg-cream text-muted hover:text-charcoal';
+      });
+
+      const childPanel = document.getElementById('spanel-children');
+      const optPanel = document.getElementById('spanel-options');
+
+      if (tabKey === 'children') {
+        childPanel.classList.remove('hidden');
+        optPanel.classList.add('hidden');
+        renderChildrenManageList();
+      } else {
+        childPanel.classList.add('hidden');
+        optPanel.classList.remove('hidden');
+        renderOptionsManagePanel(tabKey);
+      }
+      lucide.createIcons();
+    }
+
+    function renderChildrenManageList() {
+      const listEl = document.getElementById('children-manage-list');
+      if (!listEl) return;
+
+      const canDelete = state.children.length > 1;
+
+      listEl.innerHTML = state.children.map((child, idx) => {
+        const age = getChildKoreanAge(child);
+        const itemCount = state.items.filter(i => i.childId === child.id).length;
+
+        return `
+          <div class="bg-white rounded-2xl border border-sand p-3 shadow-card space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <button
+                  type="button"
+                  onclick="triggerChildAvatarUpload('${child.id}')"
+                  title="터치하여 프로필 사진 변경"
+                  class="relative w-12 h-12 rounded-2xl overflow-hidden border border-sand shrink-0 bg-white"
+                >
+                  ${getChildAvatarHTML(child)}
+                  <span class="absolute bottom-0 inset-x-0 bg-charcoal/70 text-white text-[9px] font-bold py-0.5 text-center">
+                    사진변경
+                  </span>
+                </button>
+                <div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-xs font-bold text-charcoal">${idx + 1}. ${child.name}</span>
+                    <span class="text-[10px] font-bold px-1.5 py-0.2 rounded-md bg-sage-50 text-sage-700 border border-sand">${age}세</span>
+                  </div>
+                  <p class="text-[10px] text-muted mt-0.5">보유 의류 ${itemCount}벌 · 사진 터치 시 변경</p>
+                </div>
+              </div>
+              ${canDelete ? `
+                <button
+                  type="button"
+                  onclick="handleDeleteChild('${child.id}')"
+                  class="text-[11px] font-semibold text-muted hover:text-red-600 px-2 py-1 rounded-lg hover:bg-red-50 transition"
+                >
+                  삭제
+                </button>
+              ` : `<span class="text-[10px] text-muted bg-cream px-2 py-0.5 rounded-md border border-sand">기본 1명</span>`}
+            </div>
+
+            <div class="grid grid-cols-3 gap-1.5">
+              <div>
+                <label class="block text-[10px] font-semibold text-muted mb-0.5">이름</label>
+                <input
+                  type="text"
+                  value="${child.name}"
+                  onchange="handleUpdateChild('${child.id}', 'name', this.value)"
+                  class="w-full bg-cream border border-sand rounded-lg px-2 py-1.5 text-xs font-bold text-charcoal focus:outline-none focus:border-sage-500"
+                />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold text-muted mb-0.5">출생연도</label>
+                <input
+                  type="number"
+                  value="${child.birthYear}"
+                  min="2010"
+                  max="2035"
+                  onchange="handleUpdateChild('${child.id}', 'birthYear', this.value)"
+                  class="w-full bg-cream border border-sand rounded-lg px-2 py-1.5 text-xs font-bold text-charcoal focus:outline-none focus:border-sage-500"
+                />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold text-muted mb-0.5">주력 사이즈</label>
+                <input
+                  type="text"
+                  value="${child.sizeRange || ''}"
+                  onchange="handleUpdateChild('${child.id}', 'sizeRange', this.value)"
+                  class="w-full bg-cream border border-sand rounded-lg px-2 py-1.5 text-xs font-bold text-charcoal focus:outline-none focus:border-sage-500"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[10px] font-semibold text-muted mb-1">성별</label>
+              <div class="grid grid-cols-2 gap-1.5">
+                ${Object.entries(CHILD_THEMES).map(([tKey, tVal]) => {
+                  const active = child.theme === tKey;
+                  const activeCls = active
+                    ? (tKey === 'prince' ? 'bg-prince-500 text-white border-prince-500' : 'bg-princess-500 text-white border-princess-500')
+                    : 'bg-cream text-charcoal/80 border-sand hover:bg-sage-50';
+                  return `
+                    <button
+                      type="button"
+                      onclick="handleUpdateChild('${child.id}', 'theme', '${tKey}')"
+                      class="py-1.5 px-2 rounded-lg border text-[11px] font-bold flex items-center justify-center transition ${activeCls}"
+                    >
+                      <span>${tVal.label}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function handleAddChild(e) {
+      e.preventDefault();
+      const nameInput = document.getElementById('new-child-name');
+      const yearInput = document.getElementById('new-child-birthyear');
+      const sizeInput = document.getElementById('new-child-size');
+      const themeInput = document.getElementById('new-child-theme');
+
+      const name = nameInput.value.trim();
+      if (!name) return;
+
+      const newChild = {
+        id: 'child-' + Date.now(),
+        name,
+        birthYear: parseInt(yearInput.value, 10) || 2024,
+        sizeRange: sizeInput.value.trim() || '자유',
+        theme: themeInput.value || 'prince',
+      };
+
+      state.children.push(newChild);
+      state.activeChild = newChild.id;
+      await persistChildren();
+
+      nameInput.value = '';
+      renderChildrenManageList();
+      renderAll();
+      showToast(`'${name}' 프로필이 추가되었습니다!`);
+    }
+
+    async function handleUpdateChild(childId, field, rawVal) {
+      const child = state.children.find(c => c.id === childId);
+      if (!child) return;
+
+      if (field === 'name') {
+        const v = rawVal.trim();
+        if (!v) return;
+        child.name = v;
+      } else if (field === 'birthYear') {
+        const y = parseInt(rawVal, 10);
+        if (!y || y < 2005 || y > 2040) return;
+        child.birthYear = y;
+      } else if (field === 'sizeRange') {
+        child.sizeRange = rawVal.trim();
+      } else if (field === 'theme') {
+        child.theme = rawVal;
+      }
+
+      await persistChildren();
+      renderChildrenManageList();
+      renderAll();
+      showToast('아이 정보가 반영되었습니다.');
+    }
+
+    async function handleDeleteChild(childId) {
+      if (state.children.length <= 1) {
+        showToast('최소 1명의 아이 프로필은 유지되어야 합니다.');
+        return;
+      }
+      const target = getChildById(childId);
+      state.children = state.children.filter(c => c.id !== childId);
+
+      if (state.activeChild === childId) {
+        state.activeChild = state.children[0].id;
+      }
+
+      await persistChildren();
+      renderChildrenManageList();
+      renderAll();
+      showToast(`'${target ? target.name : '아이'}' 프로필이 삭제되었습니다.`);
+    }
+
+    function renderOptionsManagePanel(tabKey) {
+      const meta = OPTION_META[tabKey];
+      if (!meta) return;
+
+      document.getElementById('soption-desc').textContent = meta.desc;
+      const inputEl = document.getElementById('new-option-input');
+      inputEl.placeholder = meta.placeholder;
+      inputEl.value = '';
+
+      const list = state.options[tabKey] || [];
+      const canDelete = list.length > 1;
+      const listEl = document.getElementById('options-manage-list');
+
+      listEl.innerHTML = list.map((val, idx) => {
+        const usedCount = state.items.filter(i => i[meta.itemKey] === val).length;
+        return `
+          <div class="bg-white rounded-2xl border border-sand p-2.5 shadow-card flex items-center gap-2">
+            <span class="text-[11px] font-bold text-muted w-5 text-center shrink-0">${idx + 1}</span>
+            <input
+              type="text"
+              value="${val}"
+              onchange="handleRenameOptionItem('${tabKey}', ${idx}, this.value)"
+              class="flex-1 bg-cream border border-sand rounded-xl px-2.5 py-1.5 text-xs font-bold text-charcoal focus:outline-none focus:border-sage-500"
+            />
+            <span class="text-[10px] font-semibold text-muted shrink-0 px-1.5">${usedCount}벌</span>
+            ${canDelete ? `
+              <button
+                type="button"
+                onclick="handleDeleteOptionItem('${tabKey}', ${idx})"
+                title="항목 삭제"
+                class="p-1.5 rounded-lg text-muted hover:text-red-600 hover:bg-red-50 transition shrink-0"
+              >
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            ` : `<span class="text-[10px] text-muted px-1.5 shrink-0">필수</span>`}
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function handleAddOptionItem(e) {
+      e.preventDefault();
+      const tabKey = state.activeSettingsTab;
+      if (!OPTION_META[tabKey]) return;
+
+      const inputEl = document.getElementById('new-option-input');
+      const newVal = inputEl.value.trim();
+      if (!newVal) return;
+
+      const list = state.options[tabKey];
+      if (list.includes(newVal)) {
+        showToast(`이미 '${newVal}' 항목이 등록되어 있습니다.`);
+        return;
+      }
+
+      list.push(newVal);
+      await persistOptions();
+      inputEl.value = '';
+
+      renderOptionsManagePanel(tabKey);
+      renderAll();
+      showToast(`'${newVal}' 항목이 추가되었습니다!`);
+    }
+
+    async function handleRenameOptionItem(tabKey, idx, rawVal) {
+      const meta = OPTION_META[tabKey];
+      if (!meta) return;
+
+      const list = state.options[tabKey];
+      const oldVal = list[idx];
+      const newVal = rawVal.trim();
+
+      if (!newVal || oldVal === newVal) {
+        renderOptionsManagePanel(tabKey);
+        lucide.createIcons();
+        return;
+      }
+
+      if (list.includes(newVal)) {
+        showToast(`이미 '${newVal}' 항목이 존재합니다.`);
+        renderOptionsManagePanel(tabKey);
+        lucide.createIcons();
+        return;
+      }
+
+      list[idx] = newVal;
+
+      let updatedCount = 0;
+      state.items.forEach(item => {
+        if (item[meta.itemKey] === oldVal) {
+          item[meta.itemKey] = newVal;
+          updatedCount++;
+        }
+      });
+
+      if (state.filters[meta.filterKey] === oldVal) {
+        state.filters[meta.filterKey] = newVal;
+      }
+
+      await persistOptions();
+      if (updatedCount > 0) await persistItems();
+
+      renderOptionsManagePanel(tabKey);
+      renderAll();
+      showToast(`'${oldVal}' → '${newVal}'(으)로 변경되었습니다.`);
+    }
+
+    async function handleDeleteOptionItem(tabKey, idx) {
+      const meta = OPTION_META[tabKey];
+      const list = state.options[tabKey];
+      if (!meta || list.length <= 1) {
+        showToast('최소 1개 항목은 유지되어야 합니다.');
+        return;
+      }
+
+      const removedVal = list[idx];
+      list.splice(idx, 1);
+
+      if (state.filters[meta.filterKey] === removedVal) {
+        state.filters[meta.filterKey] = '전체';
+      }
+
+      await persistOptions();
+      renderOptionsManagePanel(tabKey);
+      renderAll();
+      showToast(`'${removedVal}' 항목이 삭제되었습니다.`);
+    }
+
+    // =========================================================================
+    // 12. 초기 샘플 복원 & 유틸리티
     // =========================================================================
     function openResetModal() {
       document.getElementById('reset-modal').classList.remove('hidden');
@@ -2396,17 +2859,24 @@
     }
 
     async function executeResetSample() {
+      state.children = JSON.parse(JSON.stringify(DEFAULT_CHILDREN));
+      state.options = JSON.parse(JSON.stringify(DEFAULT_OPTIONS));
       state.items = JSON.parse(JSON.stringify(INITIAL_ITEMS));
       state.logs = JSON.parse(JSON.stringify(INITIAL_LOGS));
+      customAvatars = { yuan: null, ayun: null };
       state.selectedItemIds = [];
       state.logOccasionFilter = '전체';
+      state.activeChild = state.children[0].id;
 
+      await persistChildren();
+      await persistOptions();
       await persistItems();
       await persistLogs();
+      await persistCustomAvatars();
       closeResetModal();
       resetFilters();
       renderAll();
-      showToast('유안·아윤 초기 샘플 옷장과 착장기록으로 복원되었습니다.');
+      showToast('유안·아윤 초기 샘플 옷장과 OOTD 기록으로 복원되었습니다.');
     }
 
     function formatFileSize(bytes) {
@@ -2456,11 +2926,11 @@
     }
 
     // =========================================================================
-    // 12. 앱 초기화
+    // 13. 앱 초기화
     // =========================================================================
     window.addEventListener('DOMContentLoaded', async () => {
       await loadCustomAvatars();
-      initStaticAvatars();
+      initStaticIcons();
       await loadState();
       renderAll();
     });
