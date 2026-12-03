@@ -185,7 +185,7 @@
         </div>
       </div>
 
-      <!-- 메인 내비게이션 탭: 옷장 / OOTD (동일한 위치·간격, 옷장 아이콘 크기 확대) -->
+      <!-- 메인 내비게이션 탭: 옷장 / OOTD -->
       <nav class="px-4 grid grid-cols-2 border-t border-sand/90 bg-white">
         <button
           type="button"
@@ -1002,7 +1002,7 @@
       return `${firstTwo} 외 ${list.length - 2}명  옷장 | OOTD`;
     }
 
-    const SEASONS = ['봄·가을', '여름', '겨울'];
+    const SEASONS = ['봄·가을', '여름', '겨울', '사계절'];
     const OCCASION_TAGS = ['등원룩', '주말나들이', '문센/학원', '집콕/실내복', '특별한날'];
 
     const COLOR_SWATCHES = [
@@ -1029,18 +1029,18 @@
     };
 
     // =========================================================================
-    // 3. 초기 캐릭터 아바타
+    // 3. 초기 캐릭터 아바타 (Boy.PNG / gril.PNG 기본 연결)
     // =========================================================================
-    const CHILD_AVATAR_SOURCES = {
-      yuan: [
+    const GENDER_AVATAR_SOURCES = {
+      prince: [
+        'Boy.PNG',
+        'boy.png',
         'IMG_5524.png',
-        'GEM_PHOTO_08B72DF1-2F91-4458-A35D-076848867367_L0_001_recent_photo_CC98723E-DA09-4784-B686-C854768620EC.jpg',
-        'GEM_PHOTO_08B72DF1-2F91-4458-A35D-076848867367_L0_001_recent_photo_17A0591D-FA98-44D3-972C-8B458B62F520.jpg',
       ],
-      ayun: [
+      princess: [
+        'gril.PNG',
+        'girl.PNG',
         'IMG_5522.png',
-        'GEM_PHOTO_A7D5305E-E83E-44F1-BD8B-ADC13ACFC127_L0_001_recent_photo_4579024A-8930-4D3D-A09F-2C0A438C30DA.jpg',
-        'GEM_PHOTO_A7D5305E-E83E-44F1-BD8B-ADC13ACFC127_L0_001_recent_photo_CD234819-7829-4C66-8DD5-BE2C63817625.jpg',
       ],
     };
 
@@ -1125,9 +1125,9 @@
       `;
     }
 
-    function handleAvatarImgError(imgEl, childId, themeKey) {
+    function handleAvatarImgError(imgEl, themeKey) {
       const idx = Number(imgEl.dataset.idx || '0');
-      const candidates = CHILD_AVATAR_SOURCES[childId] || [];
+      const candidates = GENDER_AVATAR_SOURCES[themeKey] || GENDER_AVATAR_SOURCES.prince;
       if (idx + 1 < candidates.length) {
         imgEl.dataset.idx = String(idx + 1);
         imgEl.src = candidates[idx + 1];
@@ -1139,7 +1139,7 @@
     function getChildAvatarHTML(childOrId) {
       const child = typeof childOrId === 'object' ? childOrId : getChildById(childOrId);
       const childId = child ? child.id : 'yuan';
-      const themeKey = child ? child.theme : 'prince';
+      const themeKey = child && child.theme === 'princess' ? 'princess' : 'prince';
       const label = child ? `${child.name} 프로필 사진` : '아이 프로필 사진';
 
       const customSrc = customAvatars[childId];
@@ -1147,12 +1147,8 @@
         return `<img src="${customSrc}" alt="${label}" class="child-photo-img" />`;
       }
 
-      const candidates = CHILD_AVATAR_SOURCES[childId];
-      if (candidates && candidates.length > 0) {
-        return `<img src="${candidates[0]}" data-idx="0" alt="${label}" class="child-photo-img" onerror="handleAvatarImgError(this, '${childId}', '${themeKey}')" />`;
-      }
-
-      return getDefaultCharacterSVG(themeKey);
+      const candidates = GENDER_AVATAR_SOURCES[themeKey] || GENDER_AVATAR_SOURCES.prince;
+      return `<img src="${candidates[0]}" data-idx="0" alt="${label}" class="child-photo-img" onerror="handleAvatarImgError(this, '${themeKey}')" />`;
     }
 
     function triggerChildAvatarUpload(childId) {
@@ -1333,9 +1329,9 @@
       { id: 'yuan-2', childId: 'yuan', name: '세이지 덕다운 경량 패딩', season: '겨울', category: '아우터', size: '120', status: '현재 입는 옷', location: '안방옷장', color: '#94B3A0', image: null, memo: '부피 큰 겨울 아우터라 안방옷장에 보관', wearCount: 8 },
       { id: 'yuan-3', childId: 'yuan', name: '코코아 기모 코듀로이 팬츠', season: '겨울', category: '하의', size: '110', status: '현재 입는 옷', location: '유안이옷장', color: '#947766', image: null, memo: '허리 밴딩 편하고 무릎 늘어남 적음', wearCount: 6 },
       { id: 'yuan-4', childId: 'yuan', name: '소프트네이비 기모 맨투맨', season: '봄·가을', category: '상의', size: '110', status: '현재 입는 옷', location: '유안이옷장', color: '#4F6984', image: null, memo: '조끼 패딩 안에 레이어드하기 좋음', wearCount: 4 },
-      { id: 'yuan-5', childId: 'yuan', name: '버터옐로우 순면 와플 실내복', season: '봄·가을', category: '실내복', size: '110', status: '현재 입는 옷', location: '유안이옷장', color: '#F3DC96', image: null, memo: '오가닉 코튼, 건조기 사용 가능', wearCount: 9 },
+      { id: 'yuan-5', childId: 'yuan', name: '버터옐로우 순면 와플 실내복', season: '사계절', category: '실내복', size: '110', status: '현재 입는 옷', location: '유안이옷장', color: '#F3DC96', image: null, memo: '오가닉 코튼, 건조기 사용 가능', wearCount: 9 },
       { id: 'yuan-6', childId: 'yuan', name: '차콜 방울 골지 니트 비니', season: '겨울', category: '모자', size: 'M', status: '현재 입는 옷', location: '유안이옷장', color: '#4E4C4A', image: null, memo: '귀까지 포근하게 덮어주는 겨울 모자', wearCount: 7 },
-      { id: 'yuan-7', childId: 'yuan', name: '오트밀 미끄럼방지 중목양말 세트', season: '봄·가을', category: '양말', size: 'M', status: '현재 입는 옷', location: '유안이옷장', color: '#E6DCCB', image: null, memo: '발목 고무줄 조임 적당한 데일리 양말', wearCount: 11 },
+      { id: 'yuan-7', childId: 'yuan', name: '오트밀 미끄럼방지 중목양말 세트', season: '사계절', category: '양말', size: 'M', status: '현재 입는 옷', location: '유안이옷장', color: '#E6DCCB', image: null, memo: '발목 고무줄 조임 적당한 데일리 양말', wearCount: 11 },
       { id: 'yuan-8', childId: 'yuan', name: '세이지 플리스 넥워머 목도리', season: '겨울', category: '악세서리', size: 'M', status: '현재 입는 옷', location: '유안이옷장', color: '#94B3A0', image: null, memo: '찍찍이 타입이라 아이 혼자 착용 가능', wearCount: 5 },
       { id: 'yuan-9', childId: 'yuan', name: '코랄핑크 스트라이프 긴팔 티셔츠', season: '봄·가을', category: '상의', size: '100', status: '물려줄옷', location: '옷보관상자', color: '#E88B84', image: null, memo: '소매가 짧아짐. 상태 깨끗해서 아윤이 물려줄 예정', wearCount: 10 },
       { id: 'yuan-10', childId: 'yuan', name: '파스텔블루 구름 누빔 실내복', season: '겨울', category: '실내복', size: '100', status: '물려줄옷', location: '옷보관상자', color: '#93B8D8', image: null, memo: '보풀 거의 없음, 아윤이 내년 겨울용으로 물려주기 딱 좋음', wearCount: 8 },
@@ -1345,10 +1341,10 @@
       { id: 'ayun-2', childId: 'ayun', name: '오트밀 폼폼 니트 가디건', season: '겨울', category: '상의', size: '90', status: '현재 입는 옷', location: '아윤이옷장', color: '#E6DCCB', image: null, memo: '원피스나 바디슈트 위에 걸치기 좋음', wearCount: 4 },
       { id: 'ayun-3', childId: 'ayun', name: '코코아 골지 니트 레깅스', season: '겨울', category: '하의', size: '85', status: '현재 입는 옷', location: '아윤이옷장', color: '#947766', image: null, memo: '신축성 좋아서 기어다니거나 걸을 때 편함', wearCount: 6 },
       { id: 'ayun-4', childId: 'ayun', name: '피치블러쉬 코듀로이 멜빵 원피스', season: '겨울', category: '원피스', size: '90', status: '현재 입는 옷', location: '아윤이옷장', color: '#F4BEB2', image: null, memo: '어깨끈 단추 2단 길이 조절 가능', wearCount: 3 },
-      { id: 'ayun-5', childId: 'ayun', name: '버터옐로우 스웨이드 보행기화', season: '봄·가을', category: '신발', size: '120', status: '현재 입는 옷', location: '아윤이침대밑서랍', color: '#F3DC96', image: null, memo: '바닥 논슬립 처리되어 미끄럼 방지됨', wearCount: 4 },
+      { id: 'ayun-5', childId: 'ayun', name: '버터옐로우 스웨이드 보행기화', season: '사계절', category: '신발', size: '120', status: '현재 입는 옷', location: '아윤이침대밑서랍', color: '#F3DC96', image: null, memo: '바닥 논슬립 처리되어 미끄럼 방지됨', wearCount: 4 },
       { id: 'ayun-6', childId: 'ayun', name: '오트밀 곰돌이 귀 니트 보넷', season: '겨울', category: '모자', size: 'XS', status: '현재 입는 옷', location: '아윤이침대밑서랍', color: '#E6DCCB', image: null, memo: '턱끈 매듭형, 외출 시 귀엽게 포인트', wearCount: 5 },
-      { id: 'ayun-7', childId: 'ayun', name: '더스티로즈 프릴 니삭스 양말', season: '봄·가을', category: '양말', size: 'S', status: '현재 입는 옷', location: '아윤이침대밑서랍', color: '#E4B3BF', image: null, memo: '원피스나 레깅스 위에 덧신기 좋음', wearCount: 6 },
-      { id: 'ayun-8', childId: 'ayun', name: '라벤더 리본 니트 헤어밴드', season: '봄·가을', category: '악세서리', size: 'XS', status: '현재 입는 옷', location: '아윤이침대밑서랍', color: '#C5B8DC', image: null, memo: '부드러운 밴드라 아기 이마에 자국 안 남음', wearCount: 4 },
+      { id: 'ayun-7', childId: 'ayun', name: '더스티로즈 프릴 니삭스 양말', season: '사계절', category: '양말', size: 'S', status: '현재 입는 옷', location: '아윤이침대밑서랍', color: '#E4B3BF', image: null, memo: '원피스나 레깅스 위에 덧신기 좋음', wearCount: 6 },
+      { id: 'ayun-8', childId: 'ayun', name: '라벤더 리본 니트 헤어밴드', season: '사계절', category: '악세서리', size: 'XS', status: '현재 입는 옷', location: '아윤이침대밑서랍', color: '#C5B8DC', image: null, memo: '부드러운 밴드라 아기 이마에 자국 안 남음', wearCount: 4 },
       { id: 'ayun-9', childId: 'ayun', name: '오트밀 맨투맨 & 조거팬츠 셋업', season: '봄·가을', category: '셋업', size: '90', status: '현재 입는 옷', location: '아윤이옷장', color: '#E6DCCB', image: null, memo: '등원룩으로 위아래 한 번에 입히기 편한 트레이닝 셋업', wearCount: 5 },
     ];
 
@@ -2112,7 +2108,7 @@
         document.getElementById('item-modal-title').textContent = '옷 상세 정보 · 수정';
         document.getElementById('form-item-id').value = item.id;
         document.getElementById('form-name').value = item.name;
-        document.getElementById('form-season').value = item.season;
+        document.getElementById('form-season').value = SEASONS.includes(item.season) ? item.season : SEASONS[0];
         document.getElementById('form-category').value = state.options.categories.includes(item.category) ? item.category : state.options.categories[0];
         document.getElementById('form-size').value = state.options.sizes.includes(item.size) ? item.size : state.options.sizes[0];
         document.getElementById('form-status').value = state.options.statuses.includes(item.status) ? item.status : state.options.statuses[0];
